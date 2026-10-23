@@ -114,8 +114,8 @@ career-ops repo at `~/Projects/career-ops` (`cv.md`, `article-digest.md`,
 - Next.js 14 app router, `output: 'export'` static site, Contentlayer 2 for MDX,
   Tailwind 3, pliny utilities (search via kbar, formatDate). Deployed to GitHub Pages
   by the workflow on push to `main`; CNAME `www.abdulrafayzahid.dev`.
-- **Node 20 is required** (`.nvmrc`). Build:
-  `export PATH=~/.nvm/versions/node/v20.20.2/bin:$PATH && yarn install --immutable && yarn build:static`
+- **Node 24** (`.nvmrc`, which CI reads too). Build:
+  `fnm use && yarn install --immutable && yarn build:static`
   Output in `out/`. Serve locally with `python3 -m http.server 4173 --directory out`.
 - **Prettier is a build gate:** `next build` runs eslint with `prettier/prettier` as an
   error, so run `yarn prettier --write <files>` before building or the build fails on
