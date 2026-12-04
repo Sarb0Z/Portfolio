@@ -37,4 +37,4 @@ Requires `.env.local` based on `.env.example` (Umami analytics ID, Giscus commen
 
 ## Status
 
-Active — last updated December 2025. Deployed at [abdulrafayzahid.dev](https://www.abdulrafayzahid.dev).
+Active — last updated December 2025. Deployed at [sarbz.com](https://sarbz.com).

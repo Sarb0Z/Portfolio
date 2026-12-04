@@ -7,7 +7,7 @@ const siteMetadata = {
     'Backend and systems engineer. C++ network gateways, high-volume mail infrastructure, and the plumbing under AI products.',
   language: 'en-us',
   theme: 'dark', // system, dark or light
-  siteUrl: 'https://www.abdulrafayzahid.dev',
+  siteUrl: 'https://sarbz.com',
   siteRepo: 'https://github.com/Sarb0z/Portfolio',
   siteLogo: '/static/images/logo.png',
   socialBanner: '/static/images/og.png',

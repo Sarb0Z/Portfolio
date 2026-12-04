@@ -7,7 +7,7 @@ Nothing here is private; the file can be committed or deleted.
 
 ## 1. Current state
 
-**Live at https://www.abdulrafayzahid.dev** is commit `8b0d61d` on `main`: the old
+**Live at https://sarbz.com** (moved from the retired `abdulrafayzahid.dev` on 2026-12-05) is commit `8b0d61d` on `main`: the old
 template look with refreshed content. Deployed by `.github/workflows/deploy-gh-pages.yml`
 about two minutes after each push to `main`.
 
@@ -113,7 +113,7 @@ career-ops repo at `~/Projects/career-ops` (`cv.md`, `article-digest.md`,
 
 - Next.js 14 app router, `output: 'export'` static site, Contentlayer 2 for MDX,
   Tailwind 3, pliny utilities (search via kbar, formatDate). Deployed to GitHub Pages
-  by the workflow on push to `main`; CNAME `www.abdulrafayzahid.dev`.
+  by the workflow on push to `main`; CNAME `sarbz.com`.
 - **Node 24** (`.nvmrc`, which CI reads too). Build:
   `fnm use && yarn install --immutable && yarn build:static`
   Output in `out/`. Serve locally with `python3 -m http.server 4173 --directory out`.
