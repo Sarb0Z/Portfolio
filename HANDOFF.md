@@ -6,26 +6,32 @@ page must agree with, and the UI rules. This repository is public, so nothing pr
 ## 1. The site
 
 **Live at https://sarbz.com**, deployed by `.github/workflows/deploy-gh-pages.yml` about two minutes after each push to
-`main`. The look is **a diagram printed on white paper, and a highlighter**: black ink, one typeface, one yellow marker,
-and the opinions first. Section 4 has its rules.
+`main`. The look is **warm editorial light mode**: off-white paper canvas (`#FAF9F6`), crisp white working surfaces
+(`#FFFFFF`), charcoal ink (`#141413`), and one deep cobalt accent (`#1D4ED8`) reserved for active states, links, and
+diagram highlights, paired with `Schibsted Grotesk` and `JetBrains Mono`. Section 4 has its rules.
 
 It speaks to employers first. `/hire` is the one page for clients.
 
-- **Case studies** are data: one typed file each in `data/caseStudies/`, in the order of its `index.ts`. The page is
-  `app/projects/[slug]/page.tsx`. The home page draws the first one, then introduces every system by its **first
-  decision**, so the strongest opinion of a case study goes first in its `decisions`.
+- **Case studies** are data: one typed file each in `data/caseStudies/`, in the order of its `index.ts`, categorized as
+  `Systems & Infra`, `AI & Voice`, or `Product Backends`. The page is `app/projects/[slug]/page.tsx`, showing outcomes
+  at the top followed by context, interactive architecture diagram, what was built, and technical tradeoffs.
+- **Home page** (`app/Main.tsx`) leads with a plain engineering summary, a four-metric proof strip, the top 6 case
+  studies (with link to all 11 on `/projects`), the interactive `Invisily` walkthrough, and recent writing.
 - **System diagrams** are Mermaid source inside each case study. `lib/systemDiagram.ts` draws them at build time, wide
   and tall, and fails the build on a step that names a missing node or edge, on an edge label, on more than five steps,
   and on a drawing too wide for 11px text. The drawing has no styles of its own: `.system-diagram` in
-  `css/tailwind.css` defines the variables that boxes, stores and lines read. Another Mermaid shape may read more.
-- **The steps** (`components/SystemTrace.tsx`) are radio buttons, and no script is involved: the build writes the numbers
-  of the steps a part belongs to on it (`data-steps="1 3"`), and the stylesheet marks those of the checked one.
+  `css/tailwind.css` defines the variables that boxes, stores and lines read.
+- **The steps** (`components/SystemTrace.tsx` wrapping `components/SystemTraceInteractive.tsx`) keep `beautiful-mermaid`
+  server-only while rendering accessible `tablist`/`tab`/`tabpanel` controls that set `data-active-step` on the wrapper
+  and highlight matching nodes and edges in cobalt.
+- **Filtering** on `/projects` (`components/CaseStudyList.tsx`) switches between `All`, `Systems & Infra`,
+  `AI & Voice`, and `Product Backends`.
 - **Smaller projects** are in `data/projectsData.ts` and link to GitHub from `/projects`.
 - **Command palette** on Cmd/Ctrl+K (`components/CommandPalette.tsx`): pages, case studies, projects, posts (loaded from
-  `search.json` on first open) and links. `g` then a letter jumps to a page, except while a diagram step has the focus
-  (kbar leaves the keys of a focused input alone); the letters are in `data/headerNavLinks.ts`, beside the header and
-  phone menu entries.
-- **Experience** is `data/experienceData.ts`, **About** is `data/authors/sarbz.mdx`.
+  `search.json` on first open) and links. `g` then a letter jumps to a page, except while an input is focused; the
+  letters are in `data/headerNavLinks.ts`, beside the header and phone menu entries.
+- **Experience** is `data/experienceData.ts` (split into Work history and Open source on `/experience`), **About** is
+  `data/authors/sarbz.mdx` with a sticky profile sidebar (`layouts/AuthorLayout.tsx`).
 - `components/Link.tsx` treats an address with a file extension as a plain anchor, so `/resume.pdf` is not prefetched.
 
 ## 2. Facts (the only content allowed on the site)
@@ -113,19 +119,20 @@ or scope.
 
 ### The look
 
-- **The marker means one thing: the part you chose.** It marks the step you follow in a diagram, the page you are on, the
-  row under the pointer and the text you select. It never decorates, and except on selected text it comes with a second
-  sign (an underline or an ink outline), because yellow on white is faint. The share image and the icon carry it too.
-- **The opinions lead.** A system is introduced by the rule it left behind; its name and figures follow as the evidence.
-- **One typeface, five sizes** (`display`, `statement`, `heading`, `body`, `small` in `tailwind.config.js`, repeated in
-  `lib/utils.ts` for class merging). Monospace appears in code and key hints only, slightly smaller than the text around.
-- **One left edge.** From 1024px a section is its title in a 14rem column and its content beside it, under an ink rule;
-  a diagram takes the full width.
-- Colours are in `css/tailwind.css` (`--paper`, `--ink`, `--muted`, `--mark`) and are used as `bg-paper`, `text-ink`,
-  `border-line`. Shared pieces are in `components/design.tsx`: start there before styling a page by hand.
+- **Warm editorial light mode.** Off-white paper canvas (`--paper`), crisp white surfaces (`--surface`), subtle neutral
+  tints (`--subtle`), charcoal ink (`--ink`), readable muted text (`--muted`), and one deep cobalt accent (`--accent` /
+  `--accent-soft`) reserved for active states, links, focus rings, and highlighted diagram steps.
+- **Typography.** `Schibsted Grotesk` for display, headings, and body (`display`, `statement`, `heading`, `body`, `small`
+  in `tailwind.config.js`, mirrored in `lib/utils.ts` for class merging), paired with `JetBrains Mono` (`tabular-nums`)
+  for metrics, dates, step indices, stack lines, and keyboard hints.
+- **Voice.** Write directly in Abdul's engineering voice: concrete facts, metrics, and tradeoffs without slogans,
+  aphorisms, or paired antitheses. Stack lists render as plain middot-separated monospace lines rather than chip walls.
+- **Layout.** From 1024px a section places its title and optional action link in a 14rem left rail beside the content
+  under a hairline rule; architecture diagrams take the full width inside a framed interactive card.
+- Shared pieces live in `components/design.tsx`: start there before styling a page by hand.
 
-Never: labels in capitals over headings, section numbers, rows of large figures, cards, a serif accent, a second colour,
-blinking cursors, fake shells, or anything that slows first paint.
+Never: em-dashes, fabricated metrics, chip/badge walls for tech stacks, blinking cursors, fake shells, neon/gradient
+slop, or anything that slows first paint.
 
 ### Verification checklist before pushing any redesign
 

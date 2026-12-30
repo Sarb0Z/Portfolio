@@ -23,25 +23,39 @@ export default function PostSimple({ content, next, prev, children }: LayoutProp
 
   return (
     <article>
-      <Opening title={title}>{summary && <p>{summary}</p>}</Opening>
-      <div className="mt-12 border-t border-ink pt-5 lg:mt-16 lg:grid lg:grid-cols-page lg:gap-x-8">
-        <div className="mb-8 text-small text-muted">
-          <p>
+      <div className="mb-6">
+        <TextLink href="/blog">← All posts</TextLink>
+      </div>
+      <Opening
+        eyebrow={<time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>}
+        title={title}
+      >
+        {summary && <p>{summary}</p>}
+      </Opening>
+      <div className="mt-12 border-t border-line pt-8 lg:mt-16 lg:grid lg:grid-cols-page lg:gap-x-10">
+        <aside className="mb-8 text-small text-muted">
+          <p className="font-mono text-xs text-muted">Published</p>
+          <p className="mt-1 font-mono text-xs tabular-nums text-ink">
             <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
           </p>
-          <ul className="mt-1 flex flex-wrap gap-x-4 lg:block">
-            {tags?.map((tag) => (
-              <li key={tag}>
-                <Link
-                  href={`/tags/${toSlug(tag)}`}
-                  className="link inline-flex min-h-11 items-center lg:min-h-0"
-                >
-                  {tag}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+          {tags && tags.length > 0 && (
+            <div className="mt-5">
+              <p className="font-mono text-xs text-muted">Topics</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {tags.map((tag) => (
+                  <li key={tag}>
+                    <Link
+                      href={`/tags/${toSlug(tag)}`}
+                      className="inline-flex min-h-8 items-center rounded-md border border-line bg-surface px-2.5 text-xs text-ink transition-colors hover:border-rule hover:bg-subtle"
+                    >
+                      {tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
         <div className="min-w-0">
           <div className="prose">{children}</div>
           {HAS_COMMENTS && (
@@ -49,20 +63,34 @@ export default function PostSimple({ content, next, prev, children }: LayoutProp
               <Comments slug={slug} />
             </div>
           )}
-          <nav aria-label="More posts" className="mt-10 max-w-prose border-t border-line pt-4">
-            {next?.path && (
-              <p className="mb-3">
-                <span className="block text-small text-muted">Newer</span>
-                <TextLink href={`/${next.path}`}>{next.title}</TextLink>
-              </p>
+          <nav
+            aria-label="More posts"
+            className="mt-12 grid max-w-prose grid-cols-1 gap-4 border-t border-line pt-8 sm:grid-cols-2"
+          >
+            {next?.path ? (
+              <Link
+                href={`/${next.path}`}
+                className="row block rounded-xl border border-line bg-surface p-4 transition-colors hover:border-rule"
+              >
+                <span className="block font-mono text-xs text-muted">Newer</span>
+                <span className="row-title mt-1 block text-small font-semibold text-ink">
+                  {next.title}
+                </span>
+              </Link>
+            ) : (
+              <div className="hidden sm:block" />
             )}
             {prev?.path && (
-              <p className="mb-3">
-                <span className="block text-small text-muted">Older</span>
-                <TextLink href={`/${prev.path}`}>{prev.title}</TextLink>
-              </p>
+              <Link
+                href={`/${prev.path}`}
+                className="row block rounded-xl border border-line bg-surface p-4 transition-colors hover:border-rule sm:text-right"
+              >
+                <span className="block font-mono text-xs text-muted">Older</span>
+                <span className="row-title mt-1 block text-small font-semibold text-ink">
+                  {prev.title}
+                </span>
+              </Link>
             )}
-            <TextLink href="/blog">All posts</TextLink>
           </nav>
         </div>
       </div>

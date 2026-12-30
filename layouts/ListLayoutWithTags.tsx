@@ -26,17 +26,23 @@ export default function ListLayoutWithTags({
 }: ListLayoutProps) {
   return (
     <>
-      <Opening title={title}>
-        <p>Notes on systems, infrastructure, and the plumbing under AI products.</p>
+      <Opening eyebrow="Notes & postmortems" title={title}>
+        <p>
+          Postmortems and technical notes on backend systems, profiling, email infrastructure, and
+          production AI.
+        </p>
       </Opening>
       <Section title="Posts">
         <ul>
           {posts.map(({ path, date, title, summary }) => (
-            <Row key={path} href={`/${path}`} title={title} size="medium">
+            <Row
+              key={path}
+              href={`/${path}`}
+              title={title}
+              size="medium"
+              meta={<time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>}
+            >
               <p>{summary}</p>
-              <time dateTime={date} className="mt-1 block text-small">
-                {formatDate(date, siteMetadata.locale)}
-              </time>
             </Row>
           ))}
         </ul>
@@ -54,7 +60,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
   return (
     <nav aria-label="Pages of posts" className="mt-8 flex items-center gap-x-6 text-small">
       {currentPage > 1 && <TextLink href={page(currentPage - 1)}>Newer posts</TextLink>}
-      <span className="text-muted">
+      <span className="font-mono text-xs tabular-nums text-muted">
         Page {currentPage} of {totalPages}
       </span>
       {currentPage < totalPages && <TextLink href={page(currentPage + 1)}>Older posts</TextLink>}

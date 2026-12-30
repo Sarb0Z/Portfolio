@@ -1,29 +1,43 @@
 import { Fragment } from 'react'
 import experienceData, { experienceTypeConfig, type ExperienceData } from '@/data/experienceData'
 import Link from '@/components/Link'
-import { Opening, Section } from '@/components/design'
+import { Opening, Section, StackTags } from '@/components/design'
 import { genPageMetadata } from 'app/seo'
 
 export const metadata = genPageMetadata({
   title: 'Experience',
   description:
-    'Where Abdul Rafay Zahid has worked: Incura, Softaims, Ebryx and earlier, with what was built at each.',
+    'Work history and open-source projects for Abdul Rafay Zahid: Incura, Softaims, Ebryx, Active Takeoff, Systems Limited, PITB, and Colloid Swarm.',
 })
 
 export default function ExperiencePage() {
+  const workHistory = experienceData.filter((item) => item.type !== 'open-source')
+  const openSource = experienceData.filter((item) => item.type === 'open-source')
+
   return (
     <>
-      <Opening title="Where the work happened">
+      <Opening eyebrow="Timeline · ~3 years" title="Experience">
         <p>
-          About three years across a zero-trust network platform, an email platform built solo, a
-          property-tax engine and a medical billing product.
+          Full-time and part-time engineering roles across networking, email infrastructure,
+          data-intensive backends, and applied AI.
         </p>
       </Opening>
-      {experienceData.map((job) => (
-        <Section key={job.id} title={job.company}>
-          <Job job={job} />
-        </Section>
-      ))}
+
+      <Section title="Work history">
+        <div className="divide-y divide-line">
+          {workHistory.map((job) => (
+            <Job key={job.id} job={job} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Open source">
+        <div className="divide-y divide-line">
+          {openSource.map((job) => (
+            <Job key={job.id} job={job} />
+          ))}
+        </div>
+      </Section>
     </>
   )
 }
@@ -32,26 +46,36 @@ function Job({ job }: { job: ExperienceData }) {
   const { label } = experienceTypeConfig[job.type]
   const place = job.location.toLowerCase() === label.toLowerCase() ? '' : `, ${job.location}`
   return (
-    <div className="max-w-prose">
-      <h3 className="text-heading font-semibold">{job.title}</h3>
-      <p className="text-muted">
-        {job.startDate} to {job.endDate?.toLowerCase() === 'present' ? 'now' : job.endDate}. {label}
-        {place}.
+    <article className="max-w-prose py-8 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex-nowrap">
+        <h3 className="min-w-0 text-heading font-semibold text-ink">
+          {job.company}
+          <span className="font-normal text-muted"> · {job.title}</span>
+        </h3>
+        <span className="shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-muted">
+          {job.startDate} to {job.endDate?.toLowerCase() === 'present' ? 'present' : job.endDate}
+        </span>
+      </div>
+      <p className="mt-1 font-mono text-xs text-muted">
+        {label}
+        {place}
       </p>
-      <ul className="mt-5 list-disc space-y-2.5 pl-5 marker:text-muted">
+      <ul className="mt-4 list-disc space-y-2.5 pl-5 text-[0.96875rem] leading-[1.6] text-ink marker:text-muted">
         {job.achievements.map((line) => (
           <li key={line}>{withLinks(line)}</li>
         ))}
       </ul>
-      <p className="mt-5 text-small text-muted">Built with {job.techStack.join(', ')}.</p>
+      <div className="mt-4">
+        <StackTags items={job.techStack} />
+      </div>
       {job.href && (
-        <p className="text-small">
-          <Link href={job.href} className="link inline-flex min-h-11 items-center">
+        <p className="mt-3 text-small">
+          <Link href={job.href} className="accent-link inline-flex min-h-9 items-center">
             {hostAndPath(job.href)}
           </Link>
         </p>
       )}
-    </div>
+    </article>
   )
 }
 
@@ -61,7 +85,7 @@ function withLinks(line: string) {
     i % 2 === 1 ? (
       <Fragment key={part}>
         (
-        <Link href={part} className="link">
+        <Link href={part} className="accent-link">
           {hostAndPath(part)}
         </Link>
         )

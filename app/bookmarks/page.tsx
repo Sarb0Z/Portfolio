@@ -9,16 +9,20 @@ export default async function BookmarksPage() {
 
   return (
     <>
-      <Opening title="Things worth keeping">
-        <p>Collections synced from Raindrop. Mostly systems, infrastructure, and tooling.</p>
+      <Opening eyebrow="Raindrop sync" title="Bookmarks">
+        <p>Saved links on backend systems, infrastructure, and engineering tools.</p>
       </Opening>
       <Section title="Collections">
         {sortedBookmarks.length === 0 && <p className="text-muted">Nothing synced yet.</p>}
         <ul>
           {sortedBookmarks.map(({ _id, slug, title, count }) => (
-            <Row key={_id} href={`/bookmarks/${slug}`} title={title} size="medium">
-              {count} {count === 1 ? 'link' : 'links'}
-            </Row>
+            <Row
+              key={_id}
+              href={`/bookmarks/${slug}`}
+              title={title}
+              size="medium"
+              meta={`${count} ${count === 1 ? 'link' : 'links'}`}
+            />
           ))}
         </ul>
       </Section>
@@ -29,5 +33,5 @@ export default async function BookmarksPage() {
 export const metadata = genPageMetadata({
   title: 'Bookmarks',
   description:
-    'Links Abdul Rafay Zahid keeps, by collection: mostly systems, infrastructure and tooling.',
+    'Links Abdul Rafay Zahid keeps, by collection: mostly systems, infrastructure, and tooling.',
 })
