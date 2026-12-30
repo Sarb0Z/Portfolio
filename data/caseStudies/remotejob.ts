@@ -6,7 +6,6 @@ const remotejob: CaseStudy = {
   summary:
     'A nightly pipeline that finds companies hiring remote engineers, works out who to talk to, and never emails anyone twice by accident.',
   label: 'claim, then send',
-  labelNote: 'every email is reserved in the database before it leaves',
   year: '2026',
   kind: 'Work',
   stack: [

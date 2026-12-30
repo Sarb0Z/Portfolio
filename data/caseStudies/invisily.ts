@@ -6,10 +6,8 @@ const invisily: CaseStudy = {
   summary:
     'A zero-trust gateway taken from 200 to 5,000 concurrent TLS clients, and a policy engine moved from a cron job to events.',
   label: '200 → 5,000',
-  labelNote: 'concurrent TLS clients on one C++ gateway',
   year: '2024',
   kind: 'Work',
-  featured: true,
   role: 'Associate Software Engineer, Ebryx',
   link: { href: 'https://www.invisily.com/', text: 'invisily.com' },
   stack: ['C++', 'Python', 'TLS', 'WebSocket', 'Kafka', 'MySQL', 'Cython', 'Linux'],

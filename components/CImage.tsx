@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import React from 'react'
 
 interface CImageProps {
   src: string
@@ -8,22 +7,18 @@ interface CImageProps {
   width?: number
 }
 
-function CImage({ src, caption, width = 1200, height = 630 }: CImageProps) {
+export default function CImage({ src, caption, width = 1200, height = 630 }: CImageProps) {
   return (
-    <div className="mt-10">
+    <figure>
       <Image
         loading="lazy"
         alt={caption}
         src={src}
         width={width}
         height={height}
-        sizes="100vw"
-        className="w-full h-auto"
-        style={{ width: '100%', height: 'auto' }}
+        className="h-auto w-full border border-line"
       />
-      <figcaption className="-mt-4 text-center font-mono text-xs text-muted">{caption}</figcaption>
-    </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
   )
 }
-
-export default CImage

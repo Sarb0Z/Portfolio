@@ -1,86 +1,40 @@
-import Link from './Link'
+import headerNavLinks from '@/data/headerNavLinks'
 import siteMetadata from '@/data/siteMetadata'
+import { TextLink } from './design'
+
+const ELSEWHERE = [
+  { href: `mailto:${siteMetadata.email}`, title: siteMetadata.email },
+  { href: siteMetadata.github ?? '', title: 'GitHub' },
+  { href: siteMetadata.linkedin ?? '', title: 'LinkedIn' },
+  { href: '/resume.pdf', title: 'Resume (PDF)' },
+  { href: '/feed.xml', title: 'RSS' },
+]
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t hairline">
-      <div className="mx-auto grid w-full max-w-site gap-10 px-5 py-12 md:grid-cols-3 md:px-8">
-        <div className="space-y-3">
-          <p className="display text-2xl">Abdul Rafay Zahid</p>
-          <p className="max-w-xs text-sm text-muted">
-            Backend and systems engineer in Karachi. Open to remote work, sponsored relocation and
-            client projects.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-6 text-sm">
-          <ul className="space-y-2">
-            <li className="eyebrow">Site</li>
-            <li>
-              <Link href="/projects" className="link-underline">
-                Work
-              </Link>
-            </li>
-            <li>
-              <Link href="/blog" className="link-underline">
-                Writing
-              </Link>
-            </li>
-            <li>
-              <Link href="/experience" className="link-underline">
-                Experience
-              </Link>
-            </li>
-            <li>
-              <Link href="/about" className="link-underline">
-                About
-              </Link>
-            </li>
-            <li>
-              <Link href="/hire" className="link-underline">
-                Work with me
-              </Link>
-            </li>
-            <li>
-              <Link href="/bookmarks" className="link-underline">
-                Bookmarks
-              </Link>
-            </li>
-          </ul>
-          <ul className="space-y-2">
-            <li className="eyebrow">Elsewhere</li>
-            <li>
-              <Link href={siteMetadata.github ?? ''} className="link-underline">
-                GitHub
-              </Link>
-            </li>
-            <li>
-              <Link href={siteMetadata.linkedin ?? ''} className="link-underline">
-                LinkedIn
-              </Link>
-            </li>
-            <li>
-              <a href="/resume.pdf" className="link-underline">
-                Resume (PDF)
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${siteMetadata.email}`} className="link-underline">
-                Email
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div className="space-y-2 text-sm text-muted md:text-right">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em]">
-            Karachi &middot; UTC+5
-          </p>
-          <p>&copy; {new Date().getFullYear()} Abdul Rafay Zahid</p>
-          <p>Next.js, Contentlayer, GitHub Pages.</p>
-          <p className="hidden font-mono text-[11px] md:block">
-            <kbd className="kbd">⌘</kbd> <kbd className="kbd">K</kbd> jumps anywhere
+    <footer className="mx-auto mt-20 w-full max-w-site px-5 pb-12 md:px-8 lg:mt-28 print:hidden">
+      <div className="border-t border-ink pt-3 text-small lg:grid lg:grid-cols-page lg:gap-x-8">
+        <p className="flex min-h-11 items-center self-start font-bold">{siteMetadata.author}</p>
+        <div>
+          <FooterLinks links={headerNavLinks.filter((link) => link.href !== '/')} />
+          <FooterLinks links={ELSEWHERE} />
+          <p className="mt-3 text-muted">
+            Karachi, UTC+5. &copy; {new Date().getFullYear()} {siteMetadata.author}
           </p>
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterLinks({ links }: { links: { href: string; title: string }[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-6">
+      {links.map(({ href, title }) => (
+        <li key={href}>
+          <TextLink href={href}>{title}</TextLink>
+        </li>
+      ))}
+    </ul>
   )
 }

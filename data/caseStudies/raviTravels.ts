@@ -6,7 +6,6 @@ const raviTravels: CaseStudy = {
   summary:
     'A marketplace for tourists, independent guides and travel agencies, with location search on PostGIS and one GraphQL contract for web and mobile.',
   label: 'nearest first',
-  labelNote: 'trip search by real distance, in the database',
   year: '2025',
   kind: 'Personal',
   stack: [

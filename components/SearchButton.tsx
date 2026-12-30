@@ -1,42 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useKBar } from 'kbar'
 import { Search } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
-export default function SearchButton({
-  className,
-  showHint = true,
-}: {
-  className?: string
-  showHint?: boolean
-}) {
+export default function SearchButton() {
   const { query } = useKBar()
-  const [modKey, setModKey] = useState('⌘')
-
-  useEffect(() => {
-    if (!/Mac|iPhone|iPad/.test(navigator.platform)) setModKey('Ctrl')
-  }, [])
 
   return (
     <button
       type="button"
       onClick={query.toggle}
-      aria-label="Open command palette"
-      title="Command palette"
-      className={cn(
-        'inline-flex items-center gap-2 rounded-full p-2 text-muted transition-colors hover:text-accent',
-        className
-      )}
+      aria-label="Search the site"
+      title="Search (Cmd or Ctrl + K)"
+      className="inline-flex h-11 w-11 items-center justify-center md:-mr-3"
     >
-      <Search size={18} />
-      {showHint && (
-        <span className="hidden items-center gap-0.5 lg:inline-flex">
-          <kbd className="kbd">{modKey}</kbd>
-          <kbd className="kbd">K</kbd>
-        </span>
-      )}
+      <Search size={19} aria-hidden />
     </button>
   )
 }

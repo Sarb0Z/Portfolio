@@ -1,63 +1,42 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import siteMetadata from '@/data/siteMetadata'
-import headerNavLinks from '@/data/headerNavLinks'
+import headerNavLinks, { isCurrent } from '@/data/headerNavLinks'
 import Link from './Link'
 import MobileNav from './MobileNav'
-import ThemeSwitch from './ThemeSwitch'
 import SearchButton from './SearchButton'
-import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
-const Header = () => {
+export default function Header() {
   const pathname = usePathname()
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b hairline bg-paper/80 backdrop-blur supports-[backdrop-filter]:bg-paper/70">
-      <div className="mx-auto flex h-16 w-full max-w-site items-center justify-between px-5 md:px-8">
-        <Link href="/" aria-label={siteMetadata.headerTitle} className="flex items-baseline gap-3">
-          <span className="display text-xl leading-none sm:text-2xl">Abdul Rafay Zahid</span>
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-muted lg:inline">
-            Backend &amp; systems
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+    <header className="mx-auto flex w-full max-w-site items-center justify-between px-5 py-4 md:px-8 md:py-6 print:hidden">
+      <Link href="/" className="inline-flex min-h-11 items-center font-bold">
+        {siteMetadata.headerTitle}
+      </Link>
+      <div className="flex items-center gap-1 md:gap-6">
+        <nav className="hidden gap-6 text-small md:flex" aria-label="Primary">
           {headerNavLinks
             .filter((link) => !link.menuOnly)
             .map((link) => {
-              const active = pathname === link.href || pathname.startsWith(`${link.href}/`)
+              const current = isCurrent(pathname, link.href)
               return (
                 <Link
-                  key={link.title}
+                  key={link.href}
                   href={link.href}
-                  className={cn(
-                    'rounded-full px-3 py-1.5 text-sm transition-colors hover:text-accent',
-                    active ? 'bg-line/10 text-ink' : 'text-muted'
-                  )}
+                  aria-current={current ? 'page' : undefined}
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
                 >
-                  {link.title}
+                  <span className={cn(current && 'marked')}>{link.title}</span>
                 </Link>
               )
             })}
-          <div className="ml-3 flex items-center gap-1 border-l hairline pl-3 text-muted">
-            <SearchButton />
-            <span className="[&>button]:rounded-full [&>button]:p-2 [&>button]:transition-colors [&>button:hover]:text-accent [&_svg]:h-[18px] [&_svg]:w-[18px]">
-              <ThemeSwitch />
-            </span>
-          </div>
         </nav>
-
-        <div className="flex items-center gap-1 md:hidden">
-          <SearchButton showHint={false} />
-          <span className="[&>button]:rounded-full [&>button]:p-2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
-            <ThemeSwitch />
-          </span>
-          <MobileNav />
-        </div>
+        <SearchButton />
+        <MobileNav />
       </div>
     </header>
   )
 }
-
-export default Header

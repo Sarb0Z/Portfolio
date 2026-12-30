@@ -1,28 +1,25 @@
 import 'css/tailwind.css'
 
-import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Schibsted_Grotesk } from 'next/font/google'
 import CommandPalette, { type WorkEntry } from '@/components/CommandPalette'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import caseStudies from '@/data/caseStudies'
 import projectsData from '@/data/projectsData'
 import siteMetadata from '@/data/siteMetadata'
-import { ThemeProviders } from './theme-providers'
-import { Metadata } from 'next'
 
-const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
-const instrumentSerif = Instrument_Serif({
-  weight: '400',
-  style: ['normal', 'italic'],
+const sans = Schibsted_Grotesk({ subsets: ['latin'], display: 'swap', variable: '--font-sans' })
+/* Only posts set italics, so only they fetch it. */
+const italic = Schibsted_Grotesk({
   subsets: ['latin'],
+  style: 'italic',
   display: 'swap',
-  variable: '--font-instrument-serif',
+  preload: false,
+  variable: '--font-italic',
 })
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-jetbrains-mono',
-})
+
+export const viewport: Viewport = { colorScheme: 'light', themeColor: '#ffffff' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
@@ -31,6 +28,14 @@ export const metadata: Metadata = {
     template: `%s | ${siteMetadata.title}`,
   },
   description: siteMetadata.description,
+  icons: {
+    icon: [
+      { url: '/static/favicons/icon.svg', type: 'image/svg+xml' },
+      { url: '/static/favicons/icon-48.png', type: 'image/png', sizes: '48x48' },
+    ],
+    apple: '/static/favicons/apple-touch-icon.png',
+  },
+  manifest: '/static/favicons/site.webmanifest',
   openGraph: {
     title: siteMetadata.title,
     description: siteMetadata.description,
@@ -83,30 +88,25 @@ const work: WorkEntry[] = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang={siteMetadata.language}
-      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
-      suppressHydrationWarning
-    >
-      <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
-      <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png" />
-      <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png" />
-      <link rel="manifest" href="/static/favicons/site.webmanifest" />
-      <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#d04614" />
-      <meta name="msapplication-TileColor" content="#0b0b0c" />
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6" />
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
-      <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-      <body className="min-h-screen bg-paper font-sans text-ink antialiased transition-colors duration-200">
-        <ThemeProviders>
-          <CommandPalette work={work}>
-            <Header />
-            <main className="mx-auto w-full max-w-site px-5 pt-24 md:px-8 md:pt-28">
-              {children}
-            </main>
-            <Footer />
-          </CommandPalette>
-        </ThemeProviders>
+    <html lang={siteMetadata.language} className={`${sans.variable} ${italic.variable}`}>
+      <body>
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:bg-paper focus:px-4 focus:py-3 focus:font-semibold"
+        >
+          Skip to content
+        </a>
+        <CommandPalette work={work}>
+          <Header />
+          <main
+            id="content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-site px-5 pt-10 focus:outline-none md:px-8 md:pt-14"
+          >
+            {children}
+          </main>
+          <Footer />
+        </CommandPalette>
       </body>
     </html>
   )

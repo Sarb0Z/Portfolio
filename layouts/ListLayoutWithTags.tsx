@@ -1,155 +1,63 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
-'use client'
-
-import { usePathname } from 'next/navigation'
-import { slug } from 'github-slugger'
+import { formatDate } from 'pliny/utils/formatDate'
 import { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog } from 'contentlayer/generated'
-import Link from '@/components/Link'
-import Tag from '@/components/Tag'
-import PageTitle from '@/components/PageTitle'
-import { Eyebrow } from '@/components/design'
-import tagData from 'app/tag-data.json'
+import { Opening, Row, Section, TextLink } from '@/components/design'
+import Topics from '@/components/Topics'
+import siteMetadata from '@/data/siteMetadata'
 
 interface PaginationProps {
   totalPages: number
   currentPage: number
 }
+
 interface ListLayoutProps {
-  posts: CoreContent<Blog>[]
   title: string
-  initialDisplayPosts?: CoreContent<Blog>[]
+  posts: CoreContent<Blog>[]
   pagination?: PaginationProps
-}
-
-function Pagination({ totalPages, currentPage }: PaginationProps) {
-  const pathname = usePathname()
-  const basePath = pathname.split('/')[1]
-  const prevPage = currentPage - 1 > 0
-  const nextPage = currentPage + 1 <= totalPages
-
-  return (
-    <div className="border-t hairline pt-6">
-      <nav className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.1em] text-muted">
-        {!prevPage && <span className="cursor-not-allowed opacity-40">Previous</span>}
-        {prevPage && (
-          <Link
-            href={currentPage - 1 === 1 ? `/${basePath}/` : `/${basePath}/page/${currentPage - 1}`}
-            rel="prev"
-            className="text-ink transition-colors hover:text-accent"
-          >
-            Previous
-          </Link>
-        )}
-        <span>
-          {currentPage} / {totalPages}
-        </span>
-        {!nextPage && <span className="cursor-not-allowed opacity-40">Next</span>}
-        {nextPage && (
-          <Link
-            href={`/${basePath}/page/${currentPage + 1}`}
-            rel="next"
-            className="text-ink transition-colors hover:text-accent"
-          >
-            Next
-          </Link>
-        )}
-      </nav>
-    </div>
-  )
+  /* The slug of the tag this list is for, when it is for one. */
+  currentTag?: string
 }
 
 export default function ListLayoutWithTags({
-  posts,
   title,
-  initialDisplayPosts = [],
+  posts,
   pagination,
+  currentTag,
 }: ListLayoutProps) {
-  const pathname = usePathname()
-  const tagCounts = tagData as Record<string, number>
-  const tagKeys = Object.keys(tagCounts)
-  const sortedTags = tagKeys.sort((a, b) => tagCounts[b] - tagCounts[a])
-  const activeTag = pathname.split('/tags/')[1]
-
-  const displayPosts = initialDisplayPosts.length > 0 ? initialDisplayPosts : posts
-  const displayTitle = title === 'All Posts' ? 'Writing' : title
-
   return (
-    <div>
-      <div className="space-y-3 pb-10 pt-6">
-        <Eyebrow>Writing</Eyebrow>
-        <PageTitle>{displayTitle}</PageTitle>
-        <p className="max-w-prose text-muted">
-          Notes on systems, infrastructure, and the plumbing under AI products.
-        </p>
-        <p className="font-mono text-xs text-muted">
-          {displayPosts.length} of {posts.length} posts
-        </p>
-      </div>
+    <>
+      <Opening title={title}>
+        <p>Notes on systems, infrastructure, and the plumbing under AI products.</p>
+      </Opening>
+      <Section title="Posts">
+        <ul>
+          {posts.map(({ path, date, title, summary }) => (
+            <Row key={path} href={`/${path}`} title={title} size="medium">
+              <p>{summary}</p>
+              <time dateTime={date} className="mt-1 block text-small">
+                {formatDate(date, siteMetadata.locale)}
+              </time>
+            </Row>
+          ))}
+        </ul>
+        {pagination && pagination.totalPages > 1 && <Pagination {...pagination} />}
+      </Section>
+      <Section title="Topics">
+        <Topics current={currentTag} />
+      </Section>
+    </>
+  )
+}
 
-      <div className="grid gap-12 lg:grid-cols-[1fr_16rem]">
-        <div>
-          <ul>
-            {displayPosts.map((post) => {
-              const { path, date, title, summary, tags } = post
-              return (
-                <li key={path}>
-                  <article className="grid gap-2 border-t hairline py-6 md:grid-cols-[9rem_1fr] md:gap-8">
-                    <div className="font-mono text-xs tabular-nums text-muted">
-                      <time dateTime={date}>{date.slice(0, 10)}</time>
-                    </div>
-                    <div className="space-y-2">
-                      <Link
-                        href={`/${path}`}
-                        className="display block text-2xl transition-colors hover:text-accent md:text-3xl"
-                      >
-                        {title}
-                      </Link>
-                      {summary && <p className="text-muted">{summary}</p>}
-                      {tags && tags.length > 0 && (
-                        <div className="flex flex-wrap pt-1">
-                          {tags.map((tag) => (
-                            <Tag key={tag} text={tag} />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                </li>
-              )
-            })}
-          </ul>
-          {pagination && pagination.totalPages > 1 && (
-            <Pagination currentPage={pagination.currentPage} totalPages={pagination.totalPages} />
-          )}
-        </div>
-
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Eyebrow>Topics</Eyebrow>
-          <ul className="mt-4 space-y-2 font-mono text-xs">
-            {sortedTags.map((t) => {
-              const isActive = activeTag === slug(t)
-              return (
-                <li key={t}>
-                  {isActive ? (
-                    <span className="text-accent">
-                      {t} ({tagCounts[t]})
-                    </span>
-                  ) : (
-                    <Link
-                      href={`/tags/${slug(t)}`}
-                      className="text-muted transition-colors hover:text-accent"
-                      aria-label={`View posts tagged ${t}`}
-                    >
-                      {t} ({tagCounts[t]})
-                    </Link>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </div>
-    </div>
+function Pagination({ totalPages, currentPage }: PaginationProps) {
+  const page = (number: number) => (number === 1 ? '/blog' : `/blog/page/${number}`)
+  return (
+    <nav aria-label="Pages of posts" className="mt-8 flex items-center gap-x-6 text-small">
+      {currentPage > 1 && <TextLink href={page(currentPage - 1)}>Newer posts</TextLink>}
+      <span className="text-muted">
+        Page {currentPage} of {totalPages}
+      </span>
+      {currentPage < totalPages && <TextLink href={page(currentPage + 1)}>Older posts</TextLink>}
+    </nav>
   )
 }

@@ -6,10 +6,8 @@ const incura: CaseStudy = {
   summary:
     'ClearClaim finds the money insurers owe medical practices and drafts the appeal, with an LLM layer that cannot cite what it did not read.',
   label: 'cite it or cut it',
-  labelNote: 'the rule every LLM answer passes, enforced in code',
   year: '2026',
   kind: 'Work',
-  featured: true,
   role: 'Founding Engineer',
   stack: [
     'Python',

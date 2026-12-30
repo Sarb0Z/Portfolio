@@ -1,9 +1,6 @@
 import caseStudies from '@/data/caseStudies'
 import projectsData from '@/data/projectsData'
-import { CaseStudyRows } from '@/components/CaseStudyCards'
-import ProjectLog from '@/components/ProjectLog'
-import PageTitle from '@/components/PageTitle'
-import { Eyebrow, SectionHeading } from '@/components/design'
+import { Opening, Row, Section } from '@/components/design'
 import { genPageMetadata } from 'app/seo'
 
 export const metadata = genPageMetadata({
@@ -15,23 +12,34 @@ export const metadata = genPageMetadata({
 export default function Projects() {
   return (
     <>
-      <div className="rise max-w-3xl pb-12">
-        <Eyebrow>Work</Eyebrow>
-        <div className="mt-3">
-          <PageTitle>Things that had to hold up</PageTitle>
-        </div>
-        <p className="mt-5 text-lg text-muted">
+      <Opening title="Things that had to hold up">
+        <p>
           Each case study covers the problem, a diagram you can step through, the decisions and what
           changed.
         </p>
-      </div>
-      <CaseStudyRows studies={caseStudies} />
-      <section className="pt-20">
-        <SectionHeading title="Smaller pieces" aside="click a row to expand" />
-        <div className="pt-8">
-          <ProjectLog projects={projectsData} />
-        </div>
-      </section>
+      </Opening>
+      <Section title="Case studies">
+        <ul>
+          {caseStudies.map(({ slug, name, summary, year }) => (
+            <Row key={slug} href={`/projects/${slug}`} title={name}>
+              <p>{summary}</p>
+              <p className="mt-1 text-small">{year}</p>
+            </Row>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Smaller pieces, on GitHub">
+        <ul>
+          {projectsData.map(({ id, title, description, href, stack, year }) => (
+            <Row key={id} href={href} title={title} size="medium">
+              <p>{description}</p>
+              <p className="mt-1 text-small">
+                {year}. {stack.join(', ')}.
+              </p>
+            </Row>
+          ))}
+        </ul>
+      </Section>
     </>
   )
 }

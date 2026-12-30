@@ -2,7 +2,6 @@
 
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTheme } from 'next-themes'
 import {
   KBarAnimator,
   KBarPortal,
@@ -47,7 +46,10 @@ function PostActions() {
     if (!visible || actions.length > 0) return
     let cancelled = false
     fetch('/search.json')
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`search.json answered ${res.status}`)
+        return res.json()
+      })
       .then((docs: SearchDoc[]) => {
         if (cancelled) return
         setActions(
@@ -61,7 +63,7 @@ function PostActions() {
           }))
         )
       })
-      .catch(() => {})
+      .catch((error) => console.error('The posts are missing from the search:', error))
     return () => {
       cancelled = true
     }
@@ -71,28 +73,11 @@ function PostActions() {
   return null
 }
 
-function ThemeAction() {
-  const { theme, setTheme } = useTheme()
-  const action = useMemo<Action>(
-    () => ({
-      id: 'theme',
-      name: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
-      shortcut: ['t'],
-      keywords: 'theme dark light',
-      section: 'Site',
-      perform: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
-    }),
-    [theme, setTheme]
-  )
-  useRegisterActions([action], [action])
-  return null
-}
-
 function Results() {
   const { results } = useMatches()
   if (results.length === 0) {
     return (
-      <p className="px-4 py-8 text-center font-mono text-xs text-muted">
+      <p className="px-4 py-8 text-small text-muted">
         No match. Try a page name, a post title, or a tag.
       </p>
     )
@@ -102,18 +87,20 @@ function Results() {
       items={results}
       onRender={({ item, active }) =>
         typeof item === 'string' ? (
-          <div className="eyebrow px-4 pb-2 pt-5">{item}</div>
+          <div className="px-4 pb-1 pt-5 text-small font-bold">{item}</div>
         ) : (
           <div
             className={cn(
-              'flex cursor-pointer items-center justify-between gap-4 px-4 py-2.5 text-sm transition-colors',
-              active ? 'bg-accent/10 text-ink' : 'text-ink/80'
+              'flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 text-small',
+              active && 'bg-mark ring-1 ring-inset ring-ink'
             )}
           >
             <div className="flex min-w-0 items-baseline gap-3">
               <span className="truncate">{item.name}</span>
               {item.subtitle && (
-                <span className="shrink-0 font-mono text-[11px] text-muted">{item.subtitle}</span>
+                <span className={cn('truncate', active ? 'text-ink' : 'text-muted')}>
+                  {item.subtitle}
+                </span>
               )}
             </div>
             {item.shortcut?.length ? (
@@ -195,37 +182,28 @@ export default function CommandPalette({
   }, [router, work])
 
   return (
-    <KBarProvider actions={actions} options={{ enableHistory: false }}>
+    <KBarProvider
+      actions={actions}
+      options={{ enableHistory: false, animations: { enterMs: 0, exitMs: 0 } }}
+    >
       <PostActions />
-      <ThemeAction />
       <KBarPortal>
-        <KBarPositioner className="z-[80] bg-paper/70 p-4 backdrop-blur-sm">
-          <KBarAnimator className="w-full max-w-xl overflow-hidden rounded-lg border hairline bg-surface text-ink shadow-2xl shadow-ink/10">
-            <div className="flex items-center gap-3 border-b hairline px-4">
-              <span aria-hidden className="font-mono text-sm text-accent">
-                $
-              </span>
-              <KBarSearch
-                defaultPlaceholder="Jump to a page, post, or link"
-                className="h-12 w-full border-0 bg-transparent p-0 font-mono text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0"
-              />
-              <kbd className="kbd hidden sm:inline-flex">esc</kbd>
-            </div>
-            <div className="max-h-[60vh] overflow-y-auto pb-2">
-              <Results />
-            </div>
-            <div className="flex items-center justify-between border-t hairline px-4 py-2 font-mono text-[11px] text-muted">
-              <span>
-                <kbd className="kbd">&uarr;</kbd> <kbd className="kbd">&darr;</kbd> move
-                <span className="mx-2">&middot;</span>
-                <kbd className="kbd">&crarr;</kbd> open
-              </span>
-              <span className="hidden sm:inline">
-                <kbd className="kbd">g</kbd> then a letter to jump
-              </span>
-            </div>
-          </KBarAnimator>
-        </KBarPositioner>
+        <div role="dialog" aria-modal="true" aria-label="Search the site">
+          <KBarPositioner className="z-10 bg-paper/80">
+            <KBarAnimator className="w-full max-w-xl overflow-hidden border border-ink bg-paper text-ink">
+              <div className="flex items-center gap-3 border-b border-ink px-4">
+                <KBarSearch
+                  defaultPlaceholder="Jump to a page, post, or link"
+                  className="h-14 w-full border-0 bg-transparent p-0 text-body text-ink placeholder:text-muted focus:outline-none focus:ring-0"
+                />
+                <kbd className="kbd hidden sm:inline-flex">esc</kbd>
+              </div>
+              <div className="pb-2">
+                <Results />
+              </div>
+            </KBarAnimator>
+          </KBarPositioner>
+        </div>
       </KBarPortal>
       {children}
     </KBarProvider>

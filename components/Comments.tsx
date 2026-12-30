@@ -4,20 +4,24 @@ import dynamic from 'next/dynamic'
 import { useState } from 'react'
 import siteMetadata from '@/data/siteMetadata'
 
-// Dynamically import Comments - only loads when user clicks "Load Comments"
+/* Fetched only when a reader asks for the comments. */
 const CommentsComponent = dynamic(() => import('pliny/comments').then((mod) => mod.Comments), {
   ssr: false,
-  loading: () => <p className="text-gray-500">Loading comments...</p>,
+  loading: () => <p className="text-muted">Loading comments…</p>,
 })
 
 export default function Comments({ slug }: { slug: string }) {
   const [loadComments, setLoadComments] = useState(false)
+  if (!loadComments) {
+    return (
+      <button type="button" onClick={() => setLoadComments(true)} className="link min-h-11">
+        Load comments
+      </button>
+    )
+  }
   return (
-    <>
-      {!loadComments && <button onClick={() => setLoadComments(true)}>Load Comments</button>}
-      {siteMetadata.comments && loadComments && (
-        <CommentsComponent commentsConfig={siteMetadata.comments} slug={slug} />
-      )}
-    </>
+    siteMetadata.comments && (
+      <CommentsComponent commentsConfig={siteMetadata.comments} slug={slug} />
+    )
   )
 }

@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
+import { formatDate } from 'pliny/utils/formatDate'
 
-import PageTitle from '@/components/PageTitle'
-import { ArrowLink, Eyebrow } from '@/components/design'
+import siteMetadata from '@/data/siteMetadata'
+import Link from '@/components/Link'
+import { Opening, Section, TextLink } from '@/components/design'
 import {
   getBookmarkItems,
   getBookmarks,
@@ -56,45 +58,35 @@ export default async function CollectionPage({ params }: PageProps) {
   const items = bookmarkItems?.items || []
 
   return (
-    <div className="max-w-prose">
-      <div className="space-y-3 pb-10 pt-6">
-        <Eyebrow>Bookmarks</Eyebrow>
-        <PageTitle>{currentBookmark.title}</PageTitle>
-        <p className="max-w-prose text-muted">
+    <>
+      <Opening title={currentBookmark.title}>
+        <p>
           {currentBookmark.count} {currentBookmark.count === 1 ? 'link' : 'links'} in this
-          collection
+          collection.
         </p>
-      </div>
-
-      <ul>
-        {items.map((item) => (
-          <li key={item._id}>
-            <div className="space-y-1.5 border-t hairline py-4">
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-[15px] font-medium hover:text-accent"
-              >
-                {item.title}
-              </a>
-              <p className="font-mono text-xs text-muted">
-                {item.domain}
-                {item.domain && ' · '}
-                {item.created.slice(0, 10)}
+      </Opening>
+      <Section title="Links">
+        <ul className="space-y-8">
+          {items.map((item) => (
+            <li key={item._id} className="max-w-prose">
+              <h3 className="font-semibold">
+                <Link href={item.link} className="link">
+                  {item.title}
+                </Link>
+              </h3>
+              {(item.excerpt || item.note) && <p className="mt-1">{item.excerpt || item.note}</p>}
+              <p className="mt-1 text-small text-muted">
+                {item.domain && `${item.domain}, `}
+                <time dateTime={item.created}>{formatDate(item.created, siteMetadata.locale)}</time>
               </p>
-              {(item.excerpt || item.note) && (
-                <p className="text-sm text-muted">{item.excerpt || item.note}</p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className="border-t hairline pt-6">
-        <ArrowLink href="/bookmarks">Back to bookmarks</ArrowLink>
-      </div>
-    </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8">
+          <TextLink href="/bookmarks">All bookmarks</TextLink>
+        </div>
+      </Section>
+    </>
   )
 }
 
@@ -108,18 +100,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata 
 
   const siteUrl = `/bookmarks/${currentBookmark.slug}`
   const seoTitle = `${currentBookmark.title} | Bookmarks`
-  const seoDescription = `A curated selection of various handpicked ${currentBookmark.title.toLowerCase()} bookmarks`
+  const seoDescription = `Links Abdul Rafay Zahid keeps in his ${currentBookmark.title} collection.`
 
   return {
     title: seoTitle,
     description: seoDescription,
-    keywords: [
-      currentBookmark.title,
-      'bookmarks',
-      `${currentBookmark.title} bookmarks`,
-      'collection',
-      `${currentBookmark.title} collection`,
-    ],
     openGraph: {
       title: seoTitle,
       description: seoDescription,

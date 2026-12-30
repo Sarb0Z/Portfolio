@@ -17,4 +17,10 @@ const headerNavLinks: NavLink[] = [
   { href: '/bookmarks', title: 'Bookmarks', key: 'k', menuOnly: true },
 ]
 
+/* Whether a page belongs to a link's section: a case study counts as Work, a topic as Writing. */
+export function isCurrent(pathname: string, href: string): boolean {
+  const path = pathname.replace(/\/$/, '').replace(/^\/tags\b/, '/blog') || '/'
+  return path === href || (href !== '/' && path.startsWith(`${href}/`))
+}
+
 export default headerNavLinks

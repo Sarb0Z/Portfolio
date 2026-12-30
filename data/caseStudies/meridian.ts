@@ -6,7 +6,6 @@ const meridian: CaseStudy = {
   summary:
     'A voice agent that interviews a business owner and fills in their numbers, where the server decides every question and every answer is saved exactly once.',
   label: 'exactly once',
-  labelNote: 'how often each spoken answer is saved, however often the agent retries',
   year: '2026',
   kind: 'Work',
   role: 'Sole developer of the voice feature',

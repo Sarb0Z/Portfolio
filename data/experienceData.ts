@@ -1,6 +1,5 @@
 import { TechStack } from '@/components/techStack'
 
-// Experience type determines UI styling (badge color, card accent, icon)
 // Professional types
 export type ProfessionalType = 'full-time' | 'part-time' | 'internship' | 'contract' | 'remote'
 // Non-professional types
@@ -12,16 +11,16 @@ export interface ExperienceData {
   id: string // Unique identifier
   title: string // Job title or project name
   company: string // Company name or project/org name
-  location: string // City, Country or "Remote" or "Online"
+  location: string // A city, or "remote"; the same word as the type's label is left out
   href?: string // Company/project link
   startDate: string // e.g., "April 2025"
   endDate?: string // e.g., "Present" or "December 2024"
-  type: ExperienceType // Drives UI styling
-  achievements: string[] // Bullet points (with optional [link] syntax)
+  type: ExperienceType // Shown under the title, by its label below
+  achievements: string[] // Bullet points; one may end in "[https://address]", shown as a link
   techStack: TechStack[] // Technologies used
 }
 
-// Type-to-label mapping used by the timeline UI
+// The words for each type on the Experience page
 export const experienceTypeConfig: Record<
   ExperienceType,
   {
@@ -46,10 +45,10 @@ export const experienceTypeConfig: Record<
   },
   // === Non-Professional Types ===
   'personal-project': {
-    label: 'Personal Project',
+    label: 'Personal project',
   },
   'open-source': {
-    label: 'Open Source',
+    label: 'Open source',
   },
   volunteer: {
     label: 'Volunteer',
@@ -64,7 +63,7 @@ const experienceData: ExperienceData[] = [
     id: 'incura',
     title: 'Founding Engineer',
     company: 'Incura',
-    location: 'Remote',
+    location: 'remote',
     startDate: 'August 2026',
     endDate: 'Present',
     type: 'part-time',
@@ -73,7 +72,7 @@ const experienceData: ExperienceData[] = [
       'Built the LLM layer over Claude through OpenRouter and AWS Bedrock: an evaluation gate blocks any prompt that scores below the active one, and guardrails in code tie every citation to a retrieved source and every dollar figure to the practice data',
       'Built all of the AWS infrastructure in OpenTofu, with staging, production and on-demand QA environments deployed from GitHub Actions over OIDC with no long-lived keys',
     ],
-    techStack: ['Python', 'FastAPI', 'PostgreSQL', 'Celery', 'NextJS', 'AWS', 'OpenTofu'],
+    techStack: ['Python', 'FastAPI', 'PostgreSQL', 'Celery', 'Next.js', 'AWS', 'OpenTofu'],
   },
   {
     id: 'colloid-swarm',
@@ -89,7 +88,7 @@ const experienceData: ExperienceData[] = [
       'Seven delegating personas (explorer, implementer, reviewer, QA verifier, researcher, mechanic, learning reporter) route work across three cost and capability tiers, holding planning and architecture at the top tier',
       'Hostile review runs as an independent gate rather than self-assessment by the implementer',
       'Canonical instructions, skills, hook policies, and the MCP server registry live in one engine-neutral layer with thin adapters for Claude Code, Codex, Kimi, and GitHub Copilot, so a change lands once instead of once per host',
-      'An exporter transplants the scaffold into a target repository at a pinned commit [https://github.com/Sarb0Z/colloid-swarm]',
+      'An exporter transplants the scaffold into a target repository at a pinned commit',
     ],
     techStack: ['Python', 'Bash', 'Claude Code', 'Codex', 'MCP'],
   },
@@ -108,7 +107,7 @@ const experienceData: ExperienceData[] = [
       'Built the voice onboarding module of Meridian, a service-business profitability platform: an ElevenLabs Conversational AI agent runs a spoken discovery interview while the backend keeps conversation state in a slot-walk, so the whole interview script replays offline without a live call',
       "Secured the agent tool calls with scoped tokens, signed webhooks, and per-session throttling; guaranteed exactly-once writes with a compound idempotency key (session, tool-call ID, body hash) recorded inside the caller's transaction; serialized concurrent tool calls with a Postgres advisory-lock namespace and bounded retries",
       'Revamped a food delivery and restaurant management platform: institutional co-payment and network discount workflows, pseudo-escrow payment distribution across vendors with milestone-based pricing, recurring and one-time billing across license tiers, real-time delivery tracking, and GenAI-powered allergen/dietary tagging [https://app.bitely.com.au/]',
-      'Built Playwright scraping infrastructure collecting college information from 50+ sources, processing over 10,000 records daily, feeding a NextJS recommendation system on RAG and OpenAI embeddings that matches student profiles to scholarships and colleges',
+      'Built Playwright scraping infrastructure collecting college information from 50+ sources, processing over 10,000 records daily, feeding a Next.js recommendation system on RAG and OpenAI embeddings that matches student profiles to scholarships and colleges',
       'Architected an extensible deep research agent framework on LangChain with plug-and-play agentic workflows for internal domain-specific research tools',
       'Engineered an LLM-powered essay feedback system with tool-based writing coach agents and a prompt management system that updates at runtime from teacher guidance, rubrics, and sample references [https://engagemo.ai/]',
       'Engineered an ETL pipeline with NumPy and Pandas in a FastAPI backend for data transformation and validation across database migrations',
@@ -118,7 +117,7 @@ const experienceData: ExperienceData[] = [
       'Python',
       'FastAPI',
       'TypeScript',
-      'NextJS',
+      'Next.js',
       'PostgreSQL',
       'Redis',
       'Celery',
@@ -160,7 +159,7 @@ const experienceData: ExperienceData[] = [
     id: 'active-takeoff',
     title: 'Software Engineer',
     company: 'Active Takeoff',
-    location: 'Remote',
+    location: 'remote',
     startDate: 'November 2023',
     endDate: 'April 2024',
     type: 'part-time',
@@ -168,7 +167,7 @@ const experienceData: ExperienceData[] = [
       'Wrote custom optical character recognition software to parse tabular image data across hundreds of documents and loaded it into MySQL for enriched modeling',
       'Indexed customer data in Elasticsearch for sub-millisecond search, optimized the data representation for retrieval with image querying, and integrated a dynamic search function into the existing frontend',
     ],
-    techStack: ['Python', 'MySQL', 'ElasticSearch'],
+    techStack: ['Python', 'MySQL', 'Elasticsearch'],
   },
   {
     id: 'systems-limited',

@@ -5,18 +5,16 @@ export interface CaseStudy {
   name: string
   /* One sentence: what it is and what changed. Also the page's meta description. */
   summary: string
-  /* The figure or idea set large, and what it counts. */
+  /* A figure or a phrase, shown beside the name in the search palette. */
   label: string
-  labelNote: string
   year: string
   kind: 'Work' | 'Open source' | 'Personal'
-  /* Shown on the home page with its diagram. */
-  featured?: boolean
   role?: string
   link?: { href: string; text: string }
   stack: string[]
   problem: string[]
   built: { title: string; text: string }[]
+  /* The home page introduces the system by the first one. */
   decisions: { choice: string; reason: string }[]
   result: string[]
   system: System

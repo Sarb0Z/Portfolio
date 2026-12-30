@@ -4,9 +4,8 @@ const instudi: CaseStudy = {
   slug: 'instudi',
   name: 'Instudi',
   summary:
-    'College and scholarship matching for 5,000+ students, built on a RAG recommender over 16,000+ scholarships.',
-  label: '78%',
-  labelNote: 'match satisfaction across 5,000+ students',
+    'College and scholarship matching with 78% match satisfaction across 5,000+ students, built on a RAG recommender over 16,000+ scholarships.',
+  label: '78% match satisfaction',
   year: '2025',
   kind: 'Work',
   role: 'Software Engineer, Softaims',

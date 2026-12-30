@@ -1,5 +1,5 @@
 import { slug } from 'github-slugger'
-import { allCoreContent } from 'pliny/utils/contentlayer'
+import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
 import siteMetadata from '@/data/siteMetadata'
 import ListLayout from '@/layouts/ListLayoutWithTags'
 import { allBlogs } from 'contentlayer/generated'
@@ -32,12 +32,18 @@ export const generateStaticParams = async () => {
 
 export default function TagPage({ params }: { params: { tag: string } }) {
   const { tag } = params
-  // Capitalize first letter and convert space to dash
-  const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
   const filteredPosts = allCoreContent(
-    allBlogs.filter(
-      (post) => post.draft !== true && post.tags && post.tags.map((t) => slug(t)).includes(tag)
+    sortPosts(
+      allBlogs.filter(
+        (post) => post.draft !== true && post.tags && post.tags.map((t) => slug(t)).includes(tag)
+      )
     )
   )
-  return <ListLayout posts={filteredPosts} title={title} />
+  return (
+    <ListLayout
+      title={`Writing on ${tag.replaceAll('-', ' ')}`}
+      posts={filteredPosts}
+      currentTag={tag}
+    />
+  )
 }

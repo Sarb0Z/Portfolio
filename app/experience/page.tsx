@@ -1,6 +1,7 @@
-import { ExperienceTimeline } from '@/components/experience'
-import PageTitle from '@/components/PageTitle'
-import { Eyebrow } from '@/components/design'
+import { Fragment } from 'react'
+import experienceData, { experienceTypeConfig, type ExperienceData } from '@/data/experienceData'
+import Link from '@/components/Link'
+import { Opening, Section } from '@/components/design'
 import { genPageMetadata } from 'app/seo'
 
 export const metadata = genPageMetadata({
@@ -12,18 +13,65 @@ export const metadata = genPageMetadata({
 export default function ExperiencePage() {
   return (
     <>
-      <div className="rise max-w-3xl pb-12">
-        <Eyebrow>Experience</Eyebrow>
-        <div className="mt-3">
-          <PageTitle>Where the work happened</PageTitle>
-        </div>
-        <p className="mt-5 text-lg text-muted">
-          Three years across a zero-trust network platform, an email platform built solo, a
+      <Opening title="Where the work happened">
+        <p>
+          About three years across a zero-trust network platform, an email platform built solo, a
           property-tax engine and a medical billing product.
         </p>
-        <p className="mt-4 font-mono text-xs text-muted">Reverse chronological, YYYY-MM.</p>
-      </div>
-      <ExperienceTimeline />
+      </Opening>
+      {experienceData.map((job) => (
+        <Section key={job.id} title={job.company}>
+          <Job job={job} />
+        </Section>
+      ))}
     </>
   )
+}
+
+function Job({ job }: { job: ExperienceData }) {
+  const { label } = experienceTypeConfig[job.type]
+  const place = job.location.toLowerCase() === label.toLowerCase() ? '' : `, ${job.location}`
+  return (
+    <div className="max-w-prose">
+      <h3 className="text-heading font-semibold">{job.title}</h3>
+      <p className="text-muted">
+        {job.startDate} to {job.endDate?.toLowerCase() === 'present' ? 'now' : job.endDate}. {label}
+        {place}.
+      </p>
+      <ul className="mt-5 list-disc space-y-2.5 pl-5 marker:text-muted">
+        {job.achievements.map((line) => (
+          <li key={line}>{withLinks(line)}</li>
+        ))}
+      </ul>
+      <p className="mt-5 text-small text-muted">Built with {job.techStack.join(', ')}.</p>
+      {job.href && (
+        <p className="text-small">
+          <Link href={job.href} className="link inline-flex min-h-11 items-center">
+            {hostAndPath(job.href)}
+          </Link>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/* An achievement may end in "[address]"; it becomes a link in brackets that shows the address. */
+function withLinks(line: string) {
+  return line.split(/\[([^\]]+)\]/).map((part, i) =>
+    i % 2 === 1 ? (
+      <Fragment key={part}>
+        (
+        <Link href={part} className="link">
+          {hostAndPath(part)}
+        </Link>
+        )
+      </Fragment>
+    ) : (
+      part
+    )
+  )
+}
+
+function hostAndPath(address: string) {
+  return address.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 }

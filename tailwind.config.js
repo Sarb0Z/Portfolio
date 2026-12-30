@@ -1,67 +1,78 @@
 // @ts-check
 const { fontFamily } = require('tailwindcss/defaultTheme')
-const colors = require('tailwindcss/colors')
+
+const ink = 'rgb(var(--ink))'
+const muted = 'rgb(var(--muted))'
+const line = 'rgb(var(--ink) / 0.14)'
 
 /** @type {import("tailwindcss/types").Config } */
 module.exports = {
   content: [
-    './node_modules/pliny/**/*.js',
     './app/**/*.{js,ts,jsx,tsx}',
-    './pages/**/*.{js,ts,tsx}',
     './components/**/*.{js,ts,tsx}',
     './layouts/**/*.{js,ts,tsx}',
     './data/**/*.mdx',
     './data/**/*.{js,ts,tsx}',
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', ...fontFamily.sans],
-        serif: ['var(--font-instrument-serif)', 'Georgia', 'serif'],
-        mono: ['var(--font-jetbrains-mono)', ...fontFamily.mono],
+        sans: ['var(--font-sans)', ...fontFamily.sans],
+      },
+      /* The whole scale. lib/utils.ts lists these names too, so class merging knows them. */
+      fontSize: {
+        display: [
+          'clamp(2.25rem, 1.35rem + 3.9vw, 4rem)',
+          { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '700' },
+        ],
+        statement: [
+          'clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem)',
+          { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' },
+        ],
+        heading: ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.012em' }],
+        body: ['1.0625rem', { lineHeight: '1.6' }],
+        small: ['0.9375rem', { lineHeight: '1.55' }],
       },
       colors: {
         paper: 'rgb(var(--paper) / <alpha-value>)',
-        surface: 'rgb(var(--surface) / <alpha-value>)',
         ink: 'rgb(var(--ink) / <alpha-value>)',
         muted: 'rgb(var(--muted) / <alpha-value>)',
-        line: 'rgb(var(--line) / <alpha-value>)',
-        accent: 'rgb(var(--accent) / <alpha-value>)',
-        'accent-ink': 'rgb(var(--accent-ink) / <alpha-value>)',
-        primary: colors.orange,
-        gray: colors.zinc,
+        mark: 'rgb(var(--mark) / <alpha-value>)',
+        line,
       },
       maxWidth: {
-        site: '72rem',
-        prose: '42rem',
+        site: '68rem',
+        prose: '40rem',
       },
-      lineHeight: {
-        11: '2.75rem',
-        12: '3rem',
-        13: '3.25rem',
-        14: '3.5rem',
+      /* A section's title, and its content beside it. */
+      gridTemplateColumns: {
+        page: '14rem 1fr',
       },
-      typography: ({ theme }) => ({
+      typography: {
         DEFAULT: {
           css: {
-            maxWidth: '42rem',
-            color: 'rgb(var(--ink) / 0.86)',
-            'h1,h2,h3,h4': { color: 'rgb(var(--ink))' },
-            strong: { color: 'rgb(var(--ink))' },
-            hr: { borderColor: 'rgb(var(--line) / 0.15)' },
-            'thead th': { color: 'rgb(var(--ink))' },
-            'tbody tr': { borderBottomColor: 'rgb(var(--line) / 0.15)' },
+            '--tw-prose-body': ink,
+            '--tw-prose-headings': ink,
+            '--tw-prose-lead': ink,
+            '--tw-prose-links': ink,
+            '--tw-prose-bold': ink,
+            '--tw-prose-counters': muted,
+            '--tw-prose-bullets': muted,
+            '--tw-prose-hr': line,
+            '--tw-prose-quotes': ink,
+            '--tw-prose-quote-borders': ink,
+            '--tw-prose-captions': muted,
+            '--tw-prose-code': ink,
+            '--tw-prose-pre-code': ink,
+            '--tw-prose-pre-bg': 'transparent',
+            '--tw-prose-th-borders': ink,
+            '--tw-prose-td-borders': line,
+            fontSize: '1.0625rem',
+            lineHeight: '1.65',
+            maxWidth: '40rem',
           },
         },
-        invert: {
-          css: {
-            color: 'rgb(var(--ink) / 0.86)',
-            'h1,h2,h3,h4': { color: 'rgb(var(--ink))' },
-            strong: { color: 'rgb(var(--ink))' },
-          },
-        },
-      }),
+      },
     },
   },
   plugins: [require('@tailwindcss/forms'), require('@tailwindcss/typography')],

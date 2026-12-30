@@ -6,7 +6,6 @@ const bitely: CaseStudy = {
   summary:
     'An Australian meal marketplace where one order can have two payers, with 10,000+ daily orders across 200+ restaurants.',
   label: '10,000+ / day',
-  labelNote: 'orders across 200+ restaurants',
   year: '2025',
   kind: 'Work',
   role: 'Software Engineer, Softaims',

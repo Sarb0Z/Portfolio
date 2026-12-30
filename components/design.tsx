@@ -1,133 +1,116 @@
-import { Fragment, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import Link from './Link'
 import { cn } from '@/lib/utils'
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('eyebrow', className)}>{children}</p>
+/* A page's opening: its title, and a sentence or two at reading size. */
+export function Opening({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div>
+      <h1 className="max-w-[20ch] text-display">{title}</h1>
+      {children && <div className="mt-6 max-w-prose text-heading">{children}</div>}
+    </div>
+  )
 }
 
-export function SectionHeading({
-  index,
+/*
+ * A section under a rule. On wide screens its title stands beside the content. `wide` puts the
+ * title above instead, for a diagram that needs the full width.
+ */
+export function Section({
   title,
-  aside,
-  className,
+  wide = false,
+  children,
 }: {
-  index?: string
   title: string
-  aside?: ReactNode
-  className?: string
+  wide?: boolean
+  children: ReactNode
 }) {
   return (
-    <div className={cn('flex items-end justify-between border-t hairline pt-4', className)}>
-      <div className="flex items-baseline gap-4">
-        {index && (
-          <span className="font-mono text-xs tabular-nums text-accent" aria-hidden>
-            {index}
-          </span>
+    <section
+      className={cn(
+        'mt-16 border-t border-ink pt-5 lg:mt-24',
+        !wide && 'lg:grid lg:grid-cols-page lg:gap-x-8'
+      )}
+    >
+      <h2 className="text-heading font-bold">{title}</h2>
+      <div className={cn('mt-6 min-w-0', !wide && 'lg:mt-0')}>{children}</div>
+    </section>
+  )
+}
+
+const ROW_TITLE = {
+  large: 'text-statement',
+  medium: 'text-heading font-semibold',
+  small: 'font-semibold',
+}
+
+/*
+ * One entry of a ruled list: a title, and what stands under it. With `href` the whole row is the
+ * link, and the marker runs over its title.
+ */
+export function Row({
+  title,
+  href,
+  size = 'large',
+  children,
+}: {
+  title: string
+  href?: string
+  size?: keyof typeof ROW_TITLE
+  children?: ReactNode
+}) {
+  return (
+    <li
+      className={cn(
+        'border-b border-line py-6 first:pt-0 last:border-b-0 last:pb-0',
+        href && 'row relative'
+      )}
+    >
+      <h3 className={ROW_TITLE[size]}>
+        {href ? (
+          <Link href={href} className="after:absolute after:inset-0">
+            <span className="row-title">{title}</span>
+          </Link>
+        ) : (
+          title
         )}
-        <h2 className="display text-2xl md:text-3xl">{title}</h2>
-      </div>
-      {aside && <div className="hidden text-sm text-muted sm:block">{aside}</div>}
-    </div>
+      </h3>
+      {children && <div className={cn('mt-2 max-w-prose', href && 'text-muted')}>{children}</div>}
+    </li>
   )
 }
 
-export function Button({
-  href,
-  children,
-  variant = 'primary',
-  className,
-}: {
-  href: string
-  children: ReactNode
-  variant?: 'primary' | 'ghost'
-  className?: string
-}) {
-  const base =
-    'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors'
-  const styles =
-    variant === 'primary'
-      ? 'bg-ink text-paper hover:bg-accent hover:text-accent-ink'
-      : 'border hairline text-ink hover:border-accent hover:text-accent'
+/* Short facts, one per line, on the same two columns as a section. */
+export function Facts({ items }: { items: [string, ReactNode][] }) {
   return (
-    <Link href={href} className={cn(base, styles, className)}>
-      {children}
-    </Link>
-  )
-}
-
-export function ArrowLink({
-  href,
-  children,
-  className,
-}: {
-  href: string
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        'group inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent',
-        className
-      )}
-    >
-      {children}
-      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
-        &rarr;
-      </span>
-    </Link>
-  )
-}
-
-export function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="font-mono text-lg max-sm:whitespace-nowrap tabular-nums tracking-tight text-ink transition-colors group-hover:text-accent lg:text-2xl xl:text-[1.75rem]">
-        {value}
-      </span>
-      <span className="text-sm text-muted">{label}</span>
-    </div>
-  )
-}
-
-/* A key: value block in mono, the way a config file or `env` output reads. */
-export function FactList({
-  items,
-  className,
-}: {
-  items: [string, ReactNode][]
-  className?: string
-}) {
-  return (
-    <dl
-      className={cn(
-        'grid grid-cols-[max-content_1fr] gap-x-5 gap-y-1.5 font-mono text-[13px] leading-relaxed',
-        className
-      )}
-    >
-      {items.map(([key, value]) => (
-        <Fragment key={key}>
-          <dt className="text-muted">
-            {key}
-            <span aria-hidden>:</span>
-          </dt>
-          <dd className="min-w-0 text-ink">{value}</dd>
-        </Fragment>
+    <dl className="grid grid-cols-[6rem_1fr] gap-y-1.5 text-small lg:grid-cols-page lg:gap-x-8">
+      {items.map(([name, value]) => (
+        <div key={name} className="contents">
+          <dt className="text-muted">{name}</dt>
+          <dd className="min-w-0">{value}</dd>
+        </div>
       ))}
     </dl>
   )
 }
 
-export function Availability() {
+/* The one filled button on a page: the thing most visitors came for. */
+export function Button({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-      <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-      </span>
-      Open to work
-    </span>
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center rounded bg-ink px-4 font-semibold text-paper duration-150 hover:underline hover:underline-offset-4 motion-safe:transition-transform motion-safe:active:scale-[0.98] print:bg-transparent print:px-0 print:text-ink print:underline"
+    >
+      {children}
+    </Link>
+  )
+}
+
+/* A plain link with a full-size touch target, for the row beside a button. */
+export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="link inline-flex min-h-11 items-center">
+      {children}
+    </Link>
   )
 }

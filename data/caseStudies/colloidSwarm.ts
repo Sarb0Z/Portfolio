@@ -6,7 +6,6 @@ const colloidSwarm: CaseStudy = {
   summary:
     'An open-source scaffold for coding agents, used by about 50 engineers, where no agent gets to approve its own work.',
   label: '~50 engineers',
-  labelNote: 'use it as their company-wide setup for coding agents',
   year: '2026',
   kind: 'Open source',
   role: 'Author',

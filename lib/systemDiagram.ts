@@ -1,5 +1,14 @@
 import { renderMermaidSVG } from 'beautiful-mermaid'
-import { partsOf, type SystemStep } from './systemPath'
+
+/*
+ * A step's path lists what it marks in the diagram: a node id ("queue") or an edge ("api>queue").
+ * An edge brings both of its ends along.
+ */
+export interface SystemStep {
+  title: string
+  text: string
+  path: string[]
+}
 
 export interface System {
   /* Mermaid flowchart lines, without the "flowchart" header: the direction is chosen here. */
@@ -10,23 +19,28 @@ export interface System {
 type Direction = 'LR' | 'TD'
 
 /*
- * Node labels are 13px in the drawing's own units, and a drawing shrinks to fit the plate around it
- * (components/SystemTrace.tsx). These widths keep a label at 11px or more in the narrowest plate
- * that shows the drawing: 894px for the wide one (a 1024px screen) and 317px for the tall one (a
- * 375px phone).
+ * Node labels are 13px in the drawing's own units, and a drawing shrinks to fit its column. These
+ * widths keep a label at 11px or more in the narrowest column that shows the drawing: 960px for the
+ * wide one (a 1024px screen) and 320px for the tall one (a 360px phone).
  */
-const MAX_WIDTH: Record<Direction, number> = { LR: 1056, TD: 374 }
+const MAX_WIDTH: Record<Direction, number> = { LR: 1134, TD: 378 }
 
 /* How far a small drawing may grow past its own size. */
 const MAX_SCALE = 1.25
 
+/* The number of steps css/tailwind.css has a rule for. */
+const MAX_STEPS = 5
+
 export function drawSystem(slug: string, system: System) {
+  if (system.steps.length > MAX_STEPS) {
+    throw new Error(`${slug}: ${system.steps.length} steps, and the stylesheet marks ${MAX_STEPS}`)
+  }
   return { wide: draw(slug, system, 'LR'), tall: draw(slug, system, 'TD') }
 }
 
 function draw(slug: string, { flow, steps }: System, direction: Direction): string {
   const svg = renderMermaidSVG(`flowchart ${direction}\n${flow}`, {
-    padding: 6,
+    padding: 2,
     nodeSpacing: direction === 'LR' ? 28 : 18,
     layerSpacing: 44,
   })
@@ -35,7 +49,7 @@ function draw(slug: string, { flow, steps }: System, direction: Direction): stri
   assertStepsExist(slug, svg, steps)
 
   return (
-    svg
+    withSteps(svg, steps)
       .replace(/<style>[\s\S]*?<\/style>/, '')
       /* The library's start arrow already points back, so reversing it again hides it under the box. */
       .replace('orient="auto-start-reverse"', 'orient="auto"')
@@ -45,6 +59,24 @@ function draw(slug: string, { flow, steps }: System, direction: Direction): stri
         return `<svg viewBox="${viewBox}" style="max-width:${maxWidth}px" aria-hidden="true" focusable="false">`
       })
   )
+}
+
+function partsOf(path: string[]): Set<string> {
+  return new Set(path.flatMap((part) => [part, ...part.split('>')]))
+}
+
+/* Writes on each box and line the numbers of the steps it belongs to, which the stylesheet reads. */
+function withSteps(svg: string, steps: SystemStep[]): string {
+  const parts = steps.map(({ path }) => partsOf(path))
+  const tag = (attributes: string, part: string) => {
+    const numbers = parts.flatMap((set, i) => (set.has(part) ? [i + 1] : []))
+    return `${attributes} data-steps="${numbers.join(' ')}"`
+  }
+  return svg
+    .replace(/class="node" data-id="([^"]+)"/g, (match, id) => tag(match, id))
+    .replace(/class="edge" data-from="([^"]+)" data-to="([^"]+)"/g, (match, from, to) =>
+      tag(match, `${from}>${to}`)
+    )
 }
 
 function assertReadable(slug: string, svg: string, width: number, direction: Direction) {

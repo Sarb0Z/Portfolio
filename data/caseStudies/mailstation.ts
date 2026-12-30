@@ -6,10 +6,8 @@ const mailstation: CaseStudy = {
   summary:
     'An email platform built solo in about two months and scaled to 200K+ emails a day across 1,000+ domains.',
   label: '200K+ / day',
-  labelNote: 'emails sent across 1,000+ domains',
   year: '2026',
   kind: 'Work',
-  featured: true,
   role: 'Sole developer',
   link: { href: '/blog/silent-integration-failure', text: 'Read a postmortem from it' },
   stack: [
@@ -51,14 +49,14 @@ const mailstation: CaseStudy = {
   ],
   decisions: [
     {
+      choice: 'Reputation matters more than the interface',
+      reason:
+        'Warmup and the sending nodes moved deliverability more than anything on the screen did. Those were the two parts worth building rather than renting.',
+    },
+    {
       choice: 'One brain, many senders',
       reason:
         'Sending is spread across regions, but state lives in one Postgres database. Any question about a campaign has one place to look.',
-    },
-    {
-      choice: 'Own the reputation layer',
-      reason:
-        'Warmup and the sending nodes moved deliverability more than anything in the interface did. Those were the two parts worth building rather than renting.',
     },
     {
       choice: 'Alert when behaviour drifts',

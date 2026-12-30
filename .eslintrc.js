@@ -32,6 +32,8 @@ module.exports = {
         aspects: ['invalidHref', 'preferButton'],
       },
     ],
+    // A code block that scrolls has to take the focus, or a keyboard cannot reach the end of a line.
+    'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: ['pre'], roles: ['tabpanel'] }],
     'react/prop-types': 0,
     '@typescript-eslint/no-unused-vars': 0,
     'react/no-unescaped-entities': 0,

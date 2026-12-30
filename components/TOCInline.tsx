@@ -1,4 +1,6 @@
+import { cn } from '@/lib/utils'
 import { Toc } from './remark-toc-headings'
+
 export interface TOCInlineProps {
   toc: Toc
   indentDepth?: number
@@ -44,11 +46,10 @@ const TOCInline = ({
     <ul>
       {filteredToc.map((heading) => (
         <li
-          style={{ listStyleType: 'none' }}
           key={heading.value}
-          className={`${heading.depth >= indentDepth && 'ml-8'} leading-normal`}
+          className={cn('my-0 list-none', heading.depth >= indentDepth && 'ml-8')}
         >
-          <a href={heading.url} className="link-underline">
+          <a href={heading.url} className="inline-block py-1">
             {heading.value}
           </a>
         </li>
@@ -59,9 +60,9 @@ const TOCInline = ({
   return (
     <div>
       {asDisclosure ? (
-        <details open className="rounded-lg border hairline bg-surface py-2">
-          <summary className="eyebrow ml-3 cursor-pointer">Contents</summary>
-          <div className="ml-2 -mb-6 -mt-4">{tocList}</div>
+        <details open>
+          <summary className="cursor-pointer font-semibold">Contents</summary>
+          {tocList}
         </details>
       ) : (
         tocList

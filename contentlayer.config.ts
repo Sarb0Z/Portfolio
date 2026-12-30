@@ -8,7 +8,6 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import {
   remarkExtractFrontmatter,
-  remarkCodeTitles,
   remarkImgToJsx,
   extractTocHeadings,
 } from 'pliny/mdx-plugins/index.js'
@@ -89,7 +88,6 @@ export const Blog = defineDocumentType(() => ({
     summary: { type: 'string' },
     images: { type: 'list', of: { type: 'string' } },
     authors: { type: 'list', of: { type: 'string' } },
-    layout: { type: 'string' },
     bibliography: { type: 'string' },
     canonicalUrl: { type: 'string' },
   },
@@ -125,7 +123,6 @@ export const Authors = defineDocumentType(() => ({
     twitter: { type: 'string' },
     linkedin: { type: 'string' },
     github: { type: 'string' },
-    layout: { type: 'string' },
   },
   computedFields,
 }))
@@ -136,13 +133,7 @@ export default makeSource({
   // exclude: ['**/*.ts', '**/*.js', '**/*.json'],
   mdx: {
     cwd: process.cwd(),
-    remarkPlugins: [
-      remarkExtractFrontmatter,
-      remarkGfm,
-      remarkCodeTitles,
-      remarkMath,
-      remarkImgToJsx,
-    ],
+    remarkPlugins: [remarkExtractFrontmatter, remarkGfm, remarkMath, remarkImgToJsx],
     rehypePlugins: [
       rehypeSlug,
       rehypeAutolinkHeadings,

@@ -6,10 +6,8 @@ const taxdrop: CaseStudy = {
   summary:
     'A US property-tax appeal service: a lookup that timed out at 5.7 seconds now returns in 43 ms, over 31.2 million parcels.',
   label: '5.7 s → 43 ms',
-  labelNote: 'for a California lookup that used to time out',
   year: '2026',
   kind: 'Work',
-  featured: true,
   role: 'Lead engineer',
   link: { href: 'https://www.taxdrop.com/', text: 'taxdrop.com' },
   stack: ['Python', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'Stripe', 'Vercel'],
