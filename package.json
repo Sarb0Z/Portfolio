@@ -6,7 +6,7 @@
     "start": "next dev",
     "dev": "cross-env INIT_CWD=$PWD next dev",
     "build": "cross-env INIT_CWD=$PWD next build && cross-env NODE_OPTIONS='--experimental-json-modules' node ./scripts/postbuild.mjs",
-    "build:static": "cross-env INIT_CWD=$PWD NEXT_EXPORT=true next build",
+    "build:static": "cross-env INIT_CWD=$PWD NEXT_EXPORT=true next build && cross-env NEXT_EXPORT=true NODE_OPTIONS='--experimental-json-modules' node ./scripts/postbuild.mjs",
     "serve": "next start",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint --fix --dir app --dir components --dir data --dir layouts --dir lib --dir scripts",
