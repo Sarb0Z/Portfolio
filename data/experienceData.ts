@@ -61,12 +61,27 @@ export const experienceTypeConfig: Record<
 
 const experienceData: ExperienceData[] = [
   {
+    id: 'incura',
+    title: 'Founding Engineer',
+    company: 'Incura',
+    location: 'Remote',
+    startDate: 'August 2026',
+    endDate: 'Present',
+    type: 'part-time',
+    achievements: [
+      'First employee after the CEO, CTO and COO. Built ClearClaim as its main engineer: it audits what a medical practice billed against what insurers paid and its contracts allow, files each shortfall with evidence, and drives recovery and appeals',
+      'Built the LLM layer over Claude through OpenRouter and AWS Bedrock: an evaluation gate blocks any prompt that scores below the active one, and guardrails in code tie every citation to a retrieved source and every dollar figure to the practice data',
+      'Built all of the AWS infrastructure in OpenTofu, with staging, production and on-demand QA environments deployed from GitHub Actions over OIDC with no long-lived keys',
+    ],
+    techStack: ['Python', 'FastAPI', 'PostgreSQL', 'Celery', 'NextJS', 'AWS', 'OpenTofu'],
+  },
+  {
     id: 'colloid-swarm',
     title: 'Author and maintainer',
     company: 'Colloid Swarm',
     location: 'Open source',
     href: 'https://github.com/Sarb0Z/colloid-swarm',
-    startDate: 'July 2026',
+    startDate: 'June 2026',
     endDate: 'Present',
     type: 'open-source',
     achievements: [
@@ -89,10 +104,11 @@ const experienceData: ExperienceData[] = [
     achievements: [
       'Architected and delivered an enterprise email infrastructure platform, solo, that scaled to 200K+ emails/day across 1,000+ domains: a multi-channel campaign engine orchestrating KumoMTA and Amazon SES edge nodes with A/B testing, threaded follow-ups, and real-time delivery state tracking',
       'Automated the DNS lifecycle (SPF/DMARC/DKIM), deployed edge agent daemons across multi-region VPS nodes, and built deliverability automation: graduated warmup scheduling with Redis-locked cycles, MXToolbox blacklist monitoring, and bi-directional Salesforce sync',
+      'Led engineering for TaxDrop, a US property-tax appeal service: indexed the comparables search so a California lookup went from a 5.7 second timeout to 43 ms, grew California coverage 26x to 5.34M parcels, and built the operator console where staff test and publish pricing rules without a developer [https://www.taxdrop.com/]',
       'Built the voice onboarding module of Meridian, a service-business profitability platform: an ElevenLabs Conversational AI agent runs a spoken discovery interview while the backend keeps conversation state in a slot-walk, so the whole interview script replays offline without a live call',
       "Secured the agent tool calls with scoped tokens, signed webhooks, and per-session throttling; guaranteed exactly-once writes with a compound idempotency key (session, tool-call ID, body hash) recorded inside the caller's transaction; serialized concurrent tool calls with a Postgres advisory-lock namespace and bounded retries",
       'Revamped a food delivery and restaurant management platform: institutional co-payment and network discount workflows, pseudo-escrow payment distribution across vendors with milestone-based pricing, recurring and one-time billing across license tiers, real-time delivery tracking, and GenAI-powered allergen/dietary tagging [https://app.bitely.com.au/]',
-      'Built Playwright scraping infrastructure collecting college information from 50+ sources, processing over 10,000 records daily, feeding a NextJS recommendation system on RAG and OpenAI embeddings that matches student profiles to scholarships and colleges [https://instudi.com/]',
+      'Built Playwright scraping infrastructure collecting college information from 50+ sources, processing over 10,000 records daily, feeding a NextJS recommendation system on RAG and OpenAI embeddings that matches student profiles to scholarships and colleges',
       'Architected an extensible deep research agent framework on LangChain with plug-and-play agentic workflows for internal domain-specific research tools',
       'Engineered an LLM-powered essay feedback system with tool-based writing coach agents and a prompt management system that updates at runtime from teacher guidance, rubrics, and sample references [https://engagemo.ai/]',
       'Engineered an ETL pipeline with NumPy and Pandas in a FastAPI backend for data transformation and validation across database migrations',
