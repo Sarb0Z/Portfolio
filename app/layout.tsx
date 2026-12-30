@@ -1,5 +1,4 @@
 import 'css/tailwind.css'
-import 'pliny/search/algolia.css'
 
 import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
 import CommandPalette, { type WorkEntry } from '@/components/CommandPalette'
