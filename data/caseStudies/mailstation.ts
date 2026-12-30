@@ -3,13 +3,14 @@ import type { CaseStudy } from './types'
 const mailstation: CaseStudy = {
   slug: 'mailstation',
   name: 'Mailstation',
+  category: 'Systems & Infra',
   summary:
-    'An email platform built solo in about two months and scaled to 200K+ emails a day across 1,000+ domains.',
-  label: '200K+ / day',
+    'Built solo in about two months and scaled to 200K+ emails per day across 1,000+ sending domains using KumoMTA, Amazon SES, and Celery.',
+  label: '200K+ emails/day',
   year: '2026',
   kind: 'Work',
   role: 'Sole developer',
-  link: { href: '/blog/silent-integration-failure', text: 'Read a postmortem from it' },
+  link: { href: '/blog/silent-integration-failure', text: 'Read the blocklist postmortem' },
   stack: [
     'Python',
     'FastAPI',
@@ -22,53 +23,53 @@ const mailstation: CaseStudy = {
     'TypeScript',
   ],
   problem: [
-    'The company paid for Salesforce email and wanted its own sending infrastructure, with control over deliverability across more than a thousand domains.',
-    'Mail has to leave from many servers to land in inboxes, but the people running campaigns need one place that knows what was sent, what bounced and who replied. Bringing a new domain online took hours of DNS work by hand.',
+    'The company wanted to replace Salesforce email tooling with self-hosted sending infrastructure to control deliverability across more than a thousand domains.',
+    'Outgoing mail needed to leave from distributed edge servers while campaign managers worked in one dashboard tracking sends, bounces, replies, and domain health. Provisioning DNS for a new domain previously took hours by hand.',
   ],
   built: [
     {
-      title: 'A campaign engine',
-      text: 'Scheduling, send windows, A/B tests and threaded follow-ups, sent through KumoMTA, Amazon SES or Gmail, with every message tracked from queued to delivered or bounced.',
+      title: 'Multi-channel campaign engine',
+      text: 'Scheduling, send windows, A/B tests, and threaded follow-ups routed through KumoMTA, Amazon SES, or Gmail, with full delivery state tracking per message.',
     },
     {
-      title: 'An agent on every sending node',
-      text: 'I wrote a Python daemon for the KumoMTA servers, spread over several regions. It took work from the control plane every 5 seconds, sent it locally, read the mail logs and reported back.',
+      title: 'KumoMTA edge node daemon',
+      text: 'Wrote a Python agent deployed across multi-region VPS nodes that polls the control plane every 5 seconds, submits messages locally, tails mail logs, and reports delivery events back.',
     },
     {
-      title: 'Domains that set themselves up',
-      text: 'SPF, DKIM and DMARC records were generated, published and checked daily, in bulk, with partial failures handled.',
+      title: 'Bulk SPF, DKIM, and DMARC automation',
+      text: 'Generated, published, and checked DNS records across domains in bulk with daily verification and explicit handling for partial failures.',
     },
     {
-      title: 'Warmup and reputation',
-      text: 'Daily limits rose in steps, warmup cycles took a Redis lock so two never overlapped, and blocklists were watched for every domain.',
+      title: 'Warmup scheduling and blocklist monitoring',
+      text: 'Stepped daily send limits per domain, wrapped warmup cycles in Redis locks to prevent concurrent overlap, and ran recurring MXToolbox blocklist checks.',
     },
     {
-      title: 'Salesforce in both directions',
-      text: 'Leads, contacts, opportunities, tasks and events synced in the background, and fed a productivity dashboard for the sales team.',
+      title: 'Bi-directional Salesforce sync',
+      text: 'Synced leads, contacts, opportunities, tasks, and events in the background, feeding a sales productivity dashboard.',
     },
   ],
   decisions: [
     {
-      choice: 'Reputation matters more than the interface',
+      choice: 'Build warmup and edge delivery instead of UI polish',
       reason:
-        'Warmup and the sending nodes moved deliverability more than anything on the screen did. Those were the two parts worth building rather than renting.',
+        'Inbox placement depended far more on sender reputation, warmup pacing, and MTA configuration than on dashboard features, so those got the bulk of engineering time.',
     },
     {
-      choice: 'One brain, many senders',
+      choice: 'Centralize state in one Postgres control plane',
       reason:
-        'Sending is spread across regions, but state lives in one Postgres database. Any question about a campaign has one place to look.',
+        'Mail leaves from distributed VPS nodes across regions, but keeping campaign state and send logs in a single Postgres database keeps debugging and reporting straightforward.',
     },
     {
-      choice: 'Alert when behaviour drifts',
+      choice: 'Alert on missing check results, not only thrown errors',
       reason:
-        'Two of four blocklist checks once failed for days without an error. The audit trail had it all and nothing was reading it.',
+        'Two of four DNS blocklist checks once failed silently for days while the other two kept passing. The audit log had the failure data, but nothing was watching for stale or missing checks.',
     },
   ],
   result: [
-    '200K+ emails a day across 1,000+ domains.',
-    'Better campaign response rates than the Salesforce tool it replaced.',
-    'Adding a domain went from hours of manual work to minutes.',
-    'About 131K lines of code, from the node agent to the dashboards.',
+    'Scaled to 200K+ emails per day across 1,000+ domains.',
+    'Beat the previous Salesforce email tool on campaign response rates.',
+    'Cut new-domain onboarding from hours of manual DNS edits to minutes.',
+    'Roughly 131K lines of code built solo, from edge node daemon to React dashboards.',
   ],
   system: {
     flow: `dash[Dashboard] --> api[Control plane]
@@ -83,22 +84,22 @@ inbox --> log[(Send log)]`,
     steps: [
       {
         title: 'Plan',
-        text: 'A campaign is built in the dashboard from contacts that stay in step with Salesforce.',
+        text: 'Campaigns are configured in the dashboard using contacts synced with Salesforce.',
         path: ['dash>api', 'crm>api'],
       },
       {
-        title: 'Prepare',
-        text: 'Each sending domain gets its SPF, DKIM and DMARC records, and a warmup limit for the day.',
+        title: 'Provision',
+        text: 'Sending domains get automated SPF, DKIM, and DMARC records and daily warmup caps.',
         path: ['api>dns'],
       },
       {
-        title: 'Send',
-        text: 'Workers hand each message to a KumoMTA node or to Amazon SES, inside its send window.',
+        title: 'Dispatch',
+        text: 'Celery workers route messages to KumoMTA edge nodes or Amazon SES inside each campaign send window.',
         path: ['api>queue', 'queue>node', 'queue>ses', 'node>inbox', 'ses>inbox'],
       },
       {
-        title: 'Report',
-        text: 'Deliveries and bounces flow back into one log, which every dashboard reads.',
+        title: 'Track',
+        text: 'Deliveries, bounces, and replies feed back into a central send log read by every dashboard.',
         path: ['inbox>log'],
       },
     ],

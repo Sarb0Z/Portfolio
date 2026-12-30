@@ -4,7 +4,7 @@ const siteMetadata = {
   author: 'Abdul Rafay Zahid',
   headerTitle: 'Abdul Rafay Zahid',
   description:
-    'Backend and systems engineer. C++ network gateways, high-volume mail infrastructure, and the plumbing under AI products.',
+    'Backend and systems engineer. C++ network gateways, high-volume email infrastructure, and production AI backends.',
   language: 'en-us',
   siteUrl: 'https://sarbz.com',
   siteRepo: 'https://github.com/Sarb0z/Portfolio',
@@ -25,14 +25,14 @@ const siteMetadata = {
     // supports Plausible, Simple Analytics, Umami, Posthog or Google Analytics.
     umamiAnalytics: {
       // We use an env variable for this site to avoid other users cloning our analytics ID
-      umamiWebsiteId: process.env.NEXT_UMAMI_ID, // e.g. 123e4567-e89b-12d3-a456-426614174000
+      umamiWebsiteId: process.env.NEXT_UMAMI_ID, // e.g. 123e4567-e89b-4266-8a7c-ab11fce46076
     },
     // plausibleAnalytics: {
     //   plausibleDataDomain: '', // e.g. tailwind-nextjs-starter-blog.vercel.app
     // },
     // simpleAnalytics: {},
     // posthogAnalytics: {
-    //   posthogProjectApiKey: '', // e.g. 123e4567-e89b-12d3-a456-426614174000
+    //   posthogProjectApiKey: '', // e.g. 123e4567-e89b-4266-8a7c-ab11fce46076
     // },
     // googleAnalytics: {
     //   googleAnalyticsId: '', // e.g. G-XXXXXXX

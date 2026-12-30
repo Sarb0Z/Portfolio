@@ -3,56 +3,57 @@ import type { CaseStudy } from './types'
 const colloidSwarm: CaseStudy = {
   slug: 'colloid-swarm',
   name: 'Colloid Swarm',
+  category: 'Systems & Infra',
   summary:
-    'An open-source scaffold for coding agents, used by about 50 engineers, where no agent gets to approve its own work.',
+    'Open-source multi-agent development scaffold adopted by ~50 engineers, with one canonical layer across four AI coding hosts and independent hostile review.',
   label: '~50 engineers',
   year: '2026',
   kind: 'Open source',
-  role: 'Author',
+  role: 'Author and maintainer',
   link: { href: 'https://github.com/Sarb0Z/colloid-swarm', text: 'View on GitHub' },
   stack: ['Python', 'Bash', 'MCP', 'Claude Code', 'Codex', 'Kimi', 'GitHub Copilot'],
   problem: [
-    'Each coding agent wants its instructions, review rules and tool setup in its own format. A team using several of them keeps several copies, and the copies drift.',
-    'And an agent asked to check its own work passes almost everything.',
+    'Every coding agent expects its own layout for instructions, skills, review rules, and MCP tools. Teams using multiple tools end up maintaining diverging copies.',
+    'Asking the same agent session that wrote a change to review it also produces rubber-stamp approvals.',
   ],
   built: [
     {
-      title: 'One core, thin adapters',
-      text: 'Instructions, skills, hook policies and the tool registry live in one place. Claude Code, Codex, Kimi and GitHub Copilot each got a small adapter, so a change landed once.',
+      title: 'Canonical core with thin host adapters',
+      text: 'Centralized instructions, skills, hook policies, and the MCP server registry in one source directory with generated thin adapters for Claude Code, Codex, Kimi, and GitHub Copilot.',
     },
     {
-      title: 'Seven roles',
-      text: 'Explorer, implementer, reviewer, QA verifier, researcher, mechanic and learning reporter hand work to each other, each with only the tools it needs.',
+      title: 'Seven scoped agent personas',
+      text: 'Defined explorer, implementer, reviewer, QA verifier, researcher, mechanic, and learning reporter roles, each granted only the tools and context it needs.',
     },
     {
-      title: 'Work routed by cost',
-      text: 'A task goes to the cheapest of three tiers that can both do it and check it. Planning and architecture stay at the top.',
+      title: 'Three-tier cost routing',
+      text: 'Routes bounded implementation work to cheaper capable models while reserving top-tier models for planning, architecture, and hard debugging.',
     },
     {
-      title: 'An exporter',
-      text: 'It copies the scaffold into another repository at a pinned commit and refuses a folder that isn’t empty.',
+      title: 'Pinned repository exporter',
+      text: 'Transplants the scaffold into target repositories at a pinned commit and refuses non-empty destinations to prevent overwriting existing files.',
     },
   ],
   decisions: [
     {
-      choice: 'Review is somebody else’s job',
+      choice: 'Isolate code review in a separate agent',
       reason:
-        'The reviewer is a separate agent. It gets the request, the plan and the change, and its job is to find what is wrong. Keeping that apart mattered more than any other rule.',
+        'A fresh reviewer receiving only the request, plan, and diff catches issues the authoring session rationalizes away. Separating implementation and review produced the biggest quality gain.',
     },
     {
-      choice: 'Policies run as hooks',
+      choice: 'Enforce policy via hooks instead of prose',
       reason:
-        'An instruction can be forgotten halfway through a long session. A hook runs every time and can say no.',
+        'Long sessions drop system-prompt rules as context fills up. Deterministic hook scripts run on every tool call and block violations directly.',
     },
     {
-      choice: 'Test the reviewer too',
+      choice: 'Benchmark the reviewer against real repo history',
       reason:
-        'A Python tool replays the review agent against old states of real repositories, to see what it catches and what it misses.',
+        'A Python replay harness runs the review agent against historical states of real repositories to measure recall and prevent silent prompt regressions.',
     },
   ],
   result: [
-    'Adopted across the company as the standard setup for about 50 engineers.',
-    'Public, and installable in any repository.',
+    'Adopted company-wide as the standard coding-agent scaffold for roughly 50 engineers.',
+    'Open source on GitHub and installable into any repository at a pinned commit.',
   ],
   system: {
     flow: `ask[Request] --> lead[Lead agent]
@@ -66,22 +67,22 @@ review --> done`,
     steps: [
       {
         title: 'Load',
-        text: 'Whichever tool you use, the agent starts from the same instructions, skills and policies.',
+        text: 'Any supported host loads the same canonical instructions, skills, and hook policies.',
         path: ['core>lead', 'ask>lead'],
       },
       {
         title: 'Delegate',
-        text: 'The lead plans, sends an explorer to read, and gives a bounded task to an implementer.',
+        text: 'The lead plans the work, sends an explorer to gather context, and assigns a bounded slice to an implementer.',
         path: ['lead>scout', 'lead>impl'],
       },
       {
-        title: 'Challenge',
-        text: 'One agent runs the result. Another reviews the change against what was asked for.',
+        title: 'Verify',
+        text: 'QA runs real executable checks while an independent reviewer inspects the diff against the plan.',
         path: ['impl>qa', 'impl>review'],
       },
       {
-        title: 'Merge',
-        text: 'The change lands once both are satisfied.',
+        title: 'Integrate',
+        text: 'Changes land after both QA and review pass.',
         path: ['qa>done', 'review>done'],
       },
     ],

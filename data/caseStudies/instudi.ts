@@ -3,8 +3,9 @@ import type { CaseStudy } from './types'
 const instudi: CaseStudy = {
   slug: 'instudi',
   name: 'Instudi',
+  category: 'AI & Voice',
   summary:
-    'College and scholarship matching with 78% match satisfaction across 5,000+ students, built on a RAG recommender over 16,000+ scholarships.',
+    'Built a RAG scholarship recommender over 16,000+ scholarships (78% match satisfaction across 5,000+ students), an essay assistant, and a counselor dashboard.',
   label: '78% match satisfaction',
   year: '2025',
   kind: 'Work',
@@ -21,48 +22,48 @@ const instudi: CaseStudy = {
     'pandas',
   ],
   problem: [
-    'A student applying to US universities pieces the process together from dozens of sites: college data, scholarships, summer programs, essay advice.',
-    'Their counselors had the opposite problem. Every meeting produced action items that somebody sorted into a tracking table by hand, and there was no single view of who was falling behind.',
+    'Students applying to US universities had to stitch together college details, scholarships, summer programs, and essay guidance across dozens of websites.',
+    'Counselors spent significant time after every meeting manually copying action items into tracking spreadsheets without a unified caseload view.',
   ],
   built: [
     {
-      title: 'The data',
-      text: 'Playwright scrapers collected 10,000+ records a day from 50+ sources, and an ETL merged five public datasets into a dataset of 9,217 institutions without changing an existing ID.',
+      title: 'Playwright scraping and institution ETL',
+      text: 'Collected 10,000+ records per day across 50+ sources with Playwright and merged five public datasets into 9,217 institutions (up from 3,068) while preserving every existing database ID.',
     },
     {
-      title: 'The recommender',
-      text: '16,000+ scholarships were embedded and searched against a student’s profile with hybrid keyword and vector search, then reranked and filtered by eligibility. RAGAS measured the retrieval.',
+      title: 'Hybrid RAG scholarship recommender',
+      text: 'Embedded 16,000+ scholarships in MongoDB Atlas Vector Search, combining keyword and vector retrieval with reranking and eight eligibility filters, evaluated with RAGAS.',
     },
     {
-      title: 'An essay assistant',
-      text: 'It brainstormed from a profile or a draft, reviewed a draft against its prompt, ranked what to fix first and checked each suggestion before showing it.',
+      title: 'Grounded essay assistant',
+      text: 'Built brainstorming and streaming draft reviews grounded in a retrieval library of scored essays, checking prompt compliance, ranking edits, and verifying suggestions before display.',
     },
     {
-      title: 'A counselor dashboard',
-      text: 'Meeting notes arrived by webhook and an LLM filed each action item by student, owner and category. Deadlines were ranked by urgency across the whole caseload.',
+      title: 'Automated counselor dashboard',
+      text: 'Wired Read AI meeting webhooks so an LLM extracts and files action items by student, mentor, owner, and category, paired with urgency-ranked deadline tracking.',
     },
   ],
   decisions: [
     {
-      choice: 'The model may only name what is in the database',
+      choice: 'Restrict LLM recommendations to existing database records',
       reason:
-        'A college list with one invented college is worse than no list. Anything the model suggests that isn’t a real record is dropped.',
+        'A college list containing even one hallucinated institution loses student trust immediately. Every suggested item is validated against the database and dropped if absent.',
     },
     {
-      choice: 'Search by meaning, then filter by rule',
+      choice: 'Combine vector search with deterministic eligibility filters',
       reason:
-        'Similarity finds a scholarship that fits a student’s story. It can’t tell that they are in the wrong grade, so hard rules decide that.',
+        'Semantic similarity surfaces scholarships aligned with a student profile, but cannot reliably enforce hard constraints like grade level, citizenship, location, or GPA. Explicit filters run after retrieval.',
     },
     {
-      choice: 'Keep every existing ID',
+      choice: 'Preserve existing primary keys across dataset merges',
       reason:
-        'Five datasets rarely agree on how to write a college’s name. Matching each one to the record it already had means anything that used the old ID still finds the same college.',
+        'Public college datasets rarely use consistent names. Matching incoming rows onto existing IDs prevented breaking references elsewhere in the student app.',
     },
   ],
   result: [
-    '78% match satisfaction across 5,000+ students.',
-    'A dataset of 9,217 institutions, from a base of 3,068.',
-    'Meeting action items filed themselves into the counselors’ tracking table.',
+    'Reached 78% match satisfaction across 5,000+ students.',
+    'Expanded the institution dataset from 3,068 to 9,217 colleges without breaking IDs.',
+    'Automated counselor meeting follow-up filing from webhook to tracking table.',
   ],
   system: {
     flow: `sites[50+ sources] --> etl[Scrape and clean]
@@ -73,23 +74,23 @@ search --> rank[Rerank and filter]
 rank --> match[Matches]`,
     steps: [
       {
-        title: 'Collect',
-        text: 'Scrapers read each source, and every scholarship is cleaned and embedded.',
+        title: 'Ingest',
+        text: 'Playwright scrapers pull data from 50+ sources, then clean and embed each scholarship.',
         path: ['sites>etl', 'etl>vectors'],
       },
       {
-        title: 'Search',
-        text: 'A student’s profile is matched by keyword and by meaning.',
+        title: 'Retrieve',
+        text: 'Matches a student profile against the index using hybrid keyword and vector search.',
         path: ['student>search', 'vectors>search'],
       },
       {
-        title: 'Narrow',
-        text: 'Results are reranked, then grade, location, citizenship and GPA rules remove what the student can’t get.',
+        title: 'Filter',
+        text: 'Reranks candidates and applies hard eligibility rules for grade, location, citizenship, and GPA.',
         path: ['search>rank'],
       },
       {
-        title: 'Match',
-        text: 'What is left is a short list of things the student can actually apply for.',
+        title: 'Return',
+        text: 'Outputs only verified records the student is eligible to apply for.',
         path: ['rank>match'],
       },
     ],

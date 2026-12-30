@@ -18,7 +18,7 @@ const projectsData: Project[] = [
     title: 'NPI Discovery Service',
     blurb: 'Bulk export from a registry that caps every query, without silent truncation.',
     description:
-      'Search and bulk-export US healthcare providers from the public NPPES registry. A partition-aware collector splits by provider type and then narrows by postal prefix until each leaf query fits within upstream result limits, and reports incomplete partitions in response metadata rather than silently truncating. Redis-backed caching, a WebSocket gateway streaming bulk-job progress across API instances, correlation-ID middleware for end-to-end tracing, Terraform-provisioned deploys.',
+      'Search and bulk-export US healthcare providers from the public NPPES registry. A partition-aware collector splits by provider type and narrows by postal prefix until each leaf query fits within upstream result limits, reporting incomplete partitions in response metadata instead of truncating silently. Includes Redis caching, WebSocket bulk-job progress across API instances, correlation-ID middleware, and Terraform deploys.',
     label: 'partition-aware',
     href: 'https://github.com/Sarb0Z/npi-discovery-service',
     stack: ['TypeScript', 'NestJS', 'Next.js', 'Redis', 'Terraform'],
@@ -30,7 +30,7 @@ const projectsData: Project[] = [
     title: 'WARPO',
     blurb: 'WhatsApp backup decryption and export for Android and iOS.',
     description:
-      'A WhatsApp chat exporter for Android (crypt12, crypt14, crypt15) and iOS backups. Decrypts the database formats, handles key extraction, and writes the conversations out as HTML and JSON. The kind of binary-format work that is hard to fake, which is the point.',
+      'WhatsApp chat exporter supporting Android (crypt12, crypt14, crypt15) and iOS backups. Handles key extraction, database decryption, and exports full conversations to readable HTML and JSON.',
     label: 'crypt12 / 14 / 15',
     href: 'https://github.com/Sarb0Z/WARPO',
     stack: ['Python', 'SQLite'],
@@ -42,7 +42,7 @@ const projectsData: Project[] = [
     title: 'Balloon game in 8086 assembly',
     blurb: 'Direct video memory, a hooked hardware timer, no BIOS calls.',
     description:
-      'A DOS text-mode animation in 8086 assembly. Writes directly to the CGA video buffer at segment 0xB800 with no BIOS or DOS print calls, hooks the IRQ 0 hardware timer through the interrupt vector table to drive a live tick counter, and implements custom scroll, clear, and draw routines on a stack-based calling convention.',
+      'DOS text-mode animation written in 8086 assembly. Writes directly to the CGA video buffer at segment 0xB800 without BIOS or DOS print calls, hooks the IRQ 0 hardware timer via the interrupt vector table for a live tick counter, and implements custom scroll, clear, and draw routines using a stack-based calling convention.',
     label: '0xB800',
     href: 'https://github.com/Sarb0Z/balloon-game-8086',
     stack: ['8086 assembly', 'DOS'],
@@ -54,8 +54,8 @@ const projectsData: Project[] = [
     title: 'Real-time facial emotion recognition',
     blurb: 'A CNN trained from scratch on FER2013, running live on camera frames.',
     description:
-      'A convolutional neural network trained from scratch on the FER2013 training set (28,709 images across 7 emotion classes) with a real-time inference loop in OpenCV: Haar-cascade face detection, 48x48 grayscale crop, per-frame prediction, and an on-frame label. Exported to ONNX for on-device inference inside a Unity game, the basis of my final-year project on gamified emotional-development intervention.',
-    label: '28,709 images, 7 classes',
+      'Convolutional neural network trained from scratch on the FER2013 training set (28,709 images across 7 emotion classes) paired with an OpenCV real-time loop: Haar-cascade face detection, 48x48 grayscale crop, per-frame inference, and on-frame labels. Exported to ONNX for on-device inference inside a Unity game as my final-year project.',
+    label: '28,709 images',
     href: 'https://github.com/Sarb0Z/EmotionRecognitionModel',
     stack: ['Python', 'PyTorch', 'OpenCV', 'ONNX', 'Unity'],
     year: '2024',
@@ -64,9 +64,9 @@ const projectsData: Project[] = [
   {
     id: 'music-tools',
     title: 'Music Tools',
-    blurb: 'A Discord bot streaming a GitHub-backed music library with no local storage.',
+    blurb: 'Discord bot streaming a GitHub-backed music library with no local storage.',
     description:
-      'A Node.js monorepo for a GitHub-backed personal music library: a Discord bot that streams audio on demand from a private repository with no local storage, transcoding to 16-bit PCM at 48 kHz through ffmpeg and preloading the next queued track to avoid dropouts, plus CLI tools for downloading, uploading, and listing tracks.',
+      'Node.js monorepo for a GitHub-backed personal music library: a Discord bot that streams audio on demand from a private repository without local storage, transcoding to 16-bit PCM at 48 kHz via ffmpeg and preloading queued tracks to prevent dropouts, plus CLI tools for uploading, downloading, and listing tracks.',
     label: '48 kHz PCM',
     href: 'https://github.com/Sarb0Z/music-tools',
     stack: ['Node.js', 'ffmpeg', 'Discord API'],
@@ -76,9 +76,9 @@ const projectsData: Project[] = [
   {
     id: 'candycrush',
     title: 'Candy Crush clone',
-    blurb: 'A match-three game from scratch in C++ and SFML.',
+    blurb: 'Match-three game written in C++ and SFML.',
     description:
-      'A match-three game built from scratch in C++ and SFML. An early deep dive into graphics programming: shaders, sprite rendering, and the difference between dynamic and static linking. Special candy combinations, save and load, and scoring.',
+      'Match-three game built from scratch in C++ and SFML covering shaders, sprite rendering, dynamic vs. static linking, special candy combinations, scoring, and save/load state.',
     label: 'C++ / SFML',
     href: 'https://github.com/Sarb0Z/candycrush',
     stack: ['C++', 'SFML'],

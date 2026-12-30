@@ -3,9 +3,10 @@ import type { CaseStudy } from './types'
 const meridian: CaseStudy = {
   slug: 'meridian',
   name: 'Meridian',
+  category: 'AI & Voice',
   summary:
-    'A voice agent that interviews a business owner and fills in their numbers, where the server decides every question and every answer is saved exactly once.',
-  label: 'exactly once',
+    'Built an ElevenLabs voice onboarding interview end to end across NestJS and React Native, with server-owned state, offline replay tests, and exactly-once writes.',
+  label: 'Exactly-once voice state',
   year: '2026',
   kind: 'Work',
   role: 'Sole developer of the voice feature',
@@ -20,52 +21,52 @@ const meridian: CaseStudy = {
     'Prisma',
   ],
   problem: [
-    'Meridian shows small service businesses what they really earn per hour. To do that it needs their overhead, roles, rates, services and prices, and nobody enjoys typing those into a form.',
-    'A spoken interview is easier for the owner and harder for the software. Left to remember a long conversation by itself, a voice agent skips questions, asks them twice, and can’t be tested without a person on the line.',
+    'Meridian calculates real hourly profitability for small service businesses. Collecting overhead, roles, rates, services, and pricing through long forms caused heavy drop-off.',
+    'A voice interview lowers friction for owners but introduces reliability issues: letting an LLM track multi-turn interview state leads to skipped or duplicated questions and makes automated testing difficult without live calls.',
   ],
   built: [
     {
-      title: 'An interview the server runs',
-      text: 'The backend works out which value is still missing and what to say next. The agent handles one turn at a time and is never asked to keep track.',
+      title: 'Server-owned slot-walk state machine',
+      text: 'The NestJS backend tracks every unfilled field and returns the single next question to speak, keeping the ElevenLabs agent stateless across turns.',
     },
     {
-      title: 'Saves that survive retries',
-      text: 'Each save is keyed on the session, the tool call and a hash of its contents, and recorded in the same transaction as the write. A lock per session keeps two calls from overlapping.',
+      title: 'Compound idempotency and Postgres advisory locks',
+      text: 'Keyed writes on session ID, tool-call ID, and payload hash inside the caller transaction. Serialized concurrent tool calls per session with Postgres advisory locks and bounded retries.',
     },
     {
-      title: 'A ceiling on every call',
-      text: 'The vendor charges 2.5 times more past 20 minutes. The app warns and ends the call before that, and the server sets its own cutoff in case the app doesn’t.',
+      title: 'Scoped webhooks and rate throttling',
+      text: 'Protected agent tool endpoints with scoped tokens, signed webhooks, and per-session throttling.',
     },
     {
-      title: 'A check after hanging up',
-      text: 'Eight figures from the call’s transcript are compared with what was saved.',
+      title: 'Dual-enforced 20-minute call cap',
+      text: 'ElevenLabs pricing jumps 2.5x past 20 minutes. Both the mobile client and backend enforce cutoff timers so sessions cannot silently cross the billing cliff.',
     },
     {
-      title: 'The mobile screen',
-      text: 'Answers appear on the screen while the owner is still talking, with a timer and a recap at the end.',
+      title: 'Post-call transcript reconciliation',
+      text: 'Reconciles eight extracted financial figures from each call transcript against the values persisted in Postgres.',
     },
   ],
   decisions: [
     {
-      choice: 'Keep the state out of the agent',
+      choice: 'Keep interview state on the server, not in the LLM context',
       reason:
-        'With the server choosing every question, the whole interview can be replayed in a test with no call and no microphone.',
+        'Moving question selection into a deterministic slot-walk means the entire interview flow can be replayed in automated tests without a microphone or live voice session.',
     },
     {
-      choice: 'Don’t trust the call’s ID alone',
+      choice: 'Hash tool-call payloads alongside the call ID',
       reason:
-        'Some models reuse one ID for two different calls. A key built on that ID would drop the second answer and say nothing.',
+        'Some models reuse a single tool-call ID across two distinct invocations. Deduplicating on ID alone would silently drop the second write.',
     },
     {
-      choice: 'Never ask an owner for a percentage',
+      choice: 'Derive overhead percentages instead of asking for them',
       reason:
-        'People know what a job earns. They don’t know its share of overhead, so the server works that out from the numbers they do have.',
+        'Owners reliably know revenue and expenses in dollars, not percentage allocations. Collecting raw figures and computing shares server-side avoids guesswork and bad inputs.',
     },
   ],
   result: [
-    'The full interview script is tested offline.',
-    'A retried or repeated call can’t save an answer twice or lose one.',
-    'No call can reach the higher rate, because the app and the server each enforce the limit.',
+    'Full interview script is deterministically testable offline without live calls.',
+    'Retried or concurrent tool calls cannot duplicate or silently drop captured values.',
+    'Client and server timers prevent calls from crossing the vendor 2.5x billing threshold.',
   ],
   system: {
     flow: `owner[Owner] --> agent[Voice agent]
@@ -77,23 +78,23 @@ ledger --> profile[Business profile]
 server --> app[Mobile app]`,
     steps: [
       {
-        title: 'Listen',
-        text: 'The owner answers out loud, and the agent turns the answer into a tool call.',
+        title: 'Capture',
+        text: 'The owner responds aloud and the voice agent emits a structured tool call.',
         path: ['owner>agent', 'agent>tools'],
       },
       {
-        title: 'Save',
-        text: 'The server checks the value and writes it once, with its ledger entry in the same transaction.',
+        title: 'Persist',
+        text: 'Under an advisory lock, the server validates and saves the value once with its idempotency ledger entry in the same transaction.',
         path: ['tools>server', 'server>ledger', 'ledger>profile'],
       },
       {
-        title: 'Ask',
-        text: 'It looks for the next missing value and hands the agent one question to speak.',
+        title: 'Advance',
+        text: 'The slot-walk picks the next missing field and returns one question for the agent to speak.',
         path: ['server>agent', 'agent'],
       },
       {
-        title: 'Show',
-        text: 'The captured number appears on the app’s screen while the call goes on.',
+        title: 'Sync UI',
+        text: 'Captured figures stream to the React Native screen while the call is active.',
         path: ['server>app'],
       },
     ],

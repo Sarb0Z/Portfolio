@@ -3,12 +3,13 @@ import type { CaseStudy } from './types'
 const incura: CaseStudy = {
   slug: 'incura',
   name: 'Incura',
+  category: 'AI & Voice',
   summary:
-    'ClearClaim finds the money insurers owe medical practices and drafts the appeal, with an LLM layer that cannot cite what it did not read.',
-  label: 'cite it or cut it',
+    'Main engineer for ClearClaim, a medical-billing audit platform, owning its guardrailed Python LLM layer and full AWS infrastructure in OpenTofu.',
+  label: 'Guardrailed LLM + IaC',
   year: '2026',
   kind: 'Work',
-  role: 'Founding Engineer',
+  role: 'Founding Engineer (part-time)',
   stack: [
     'Python',
     'FastAPI',
@@ -20,52 +21,52 @@ const incura: CaseStudy = {
     'GitHub Actions',
   ],
   problem: [
-    'Medical practices are often paid less than their contracts allow, and finding out means comparing what was billed, what the insurer paid and what the contract says, claim by claim.',
-    'ClearClaim, Incura’s product, does that comparison, files each shortfall with its evidence and helps recover it. A language model is useful for explaining a finding or drafting an appeal, and dangerous if it makes up a dollar figure or a billing code.',
+    'Medical practices routinely lose revenue when insurers pay less than contracted rates. Catching underpayments means auditing billed charges, payer remittances, and contract terms claim by claim.',
+    'ClearClaim automates that audit and drafts appeals. Using an LLM helps explain findings quickly, but fabricated citations, billing codes, or dollar amounts create immediate compliance and financial risk.',
   ],
   built: [
     {
-      title: 'The product, as its main engineer',
-      text: 'A multi-tenant service that connects billing records, insurer payments and contract terms, turns each leak into a finding with evidence, and drives recovery and appeals.',
+      title: 'ClearClaim multi-tenant backend',
+      text: 'Built the core Python 3.13, FastAPI, SQLAlchemy, and Celery service connecting billing records, insurer payments, and contract rules, turning shortfalls into evidence-backed findings.',
     },
     {
-      title: 'An LLM layer with rules in code',
-      text: 'Every citation must name a source that was retrieved. Dollar figures and billing codes must come from the practice’s own data. An answer that breaks a rule is refused.',
+      title: 'Code-enforced LLM output guardrails',
+      text: 'Validated every generated output in Python so citations must map to retrieved sources, and dollar amounts and billing codes must match the practice database. Non-compliant responses are rejected.',
     },
     {
-      title: 'A gate on every prompt',
-      text: 'A fixed evaluation set runs against each new prompt. It cannot go live unless it scores at least as well as the one in use.',
+      title: 'Prompt evaluation regression gate',
+      text: 'Added a fixed evaluation dataset that runs against candidate prompts and blocks rollout if scores drop below the active prompt.',
     },
     {
-      title: 'A provider boundary',
-      text: 'The same calls run through OpenRouter or AWS Bedrock. Tokens and latency are recorded for each one, and no patient data goes into a log.',
+      title: 'Provider-neutral inference boundary',
+      text: 'Routed Claude calls through either OpenRouter or AWS Bedrock behind one interface, logging per-call tokens and latency with zero patient data in logs.',
     },
     {
-      title: 'All of the infrastructure',
-      text: 'The whole AWS setup is OpenTofu code, with staging, production and on-demand QA environments deployed from GitHub Actions without long-lived keys.',
+      title: 'AWS infrastructure in OpenTofu',
+      text: 'Provisioned staging, production, and on-demand QA environments (VPC, ECS, RDS Postgres 17, KMS, SQS, Cognito, CloudTrail, GuardDuty) deployed via GitHub Actions OIDC with no long-lived keys.',
     },
   ],
   decisions: [
     {
-      choice: 'Check the output, whatever the prompt says',
+      choice: 'Enforce output constraints in Python, not just in prompts',
       reason:
-        'A prompt asks a model to behave. Code can refuse the answer when it doesn’t, and a practice can rely on that.',
+        'Prompt instructions drift and get bypassed on edge cases. Checking citations, billing codes, and dollar figures programmatically guarantees invalid outputs are rejected before a user sees them.',
     },
     {
-      choice: 'Search by codes and keywords',
+      choice: 'Prefer exact code and keyword retrieval',
       reason:
-        'Billing runs on exact codes. A search that returns the same sources for the same question is easier to test and to trust here than one that finds similar text.',
+        'Medical billing depends on exact procedure and denial codes. Deterministic retrieval returns predictable sources for the same claim, making evaluations repeatable and easier to debug than fuzzy similarity search.',
     },
     {
-      choice: 'Write the infrastructure down first',
+      choice: 'Codify AWS security boundaries from day one',
       reason:
-        'With patient data, who can reach what should be readable in a review and impossible to change quietly.',
+        'Handling PHI requires strict access boundaries. Managing the AWS Organization, SCPs, KMS keys, and ECS plan-time guards in OpenTofu makes every permission change reviewable in a pull request.',
     },
   ],
   result: [
-    'First engineer after the CEO, CTO and COO, and main engineer of the product.',
-    'The LLM layer explains findings, drafts appeals and answers a practice’s questions from its own data.',
-    'Staging, production and QA all come from the same reviewed code.',
+    'First engineer after the CEO, CTO, and COO; primary builder of ClearClaim.',
+    'Production LLM layer powers finding explanations, appeal drafts, and a practice advisor without ungrounded figures.',
+    'Staging, production, and on-demand QA environments all deploy cleanly from the same OpenTofu code via OIDC.',
   ],
   system: {
     flow: `billing[Billed] --> audit[Audit engine]
@@ -78,23 +79,23 @@ llm --> rules[Output rules]
 rules --> appeal[Appeal draft]`,
     steps: [
       {
-        title: 'Compare',
-        text: 'What was billed, what was paid and what the contract allows, claim by claim.',
+        title: 'Audit',
+        text: 'Compares billed charges, insurer payments, and contracted rates claim by claim.',
         path: ['billing>audit', 'paid>audit', 'terms>audit'],
       },
       {
-        title: 'File',
-        text: 'Each shortfall becomes a finding that carries its evidence.',
+        title: 'Record',
+        text: 'Stores each shortfall as a finding linked to its source evidence.',
         path: ['audit>finding'],
       },
       {
         title: 'Draft',
-        text: 'A prompt that passed the evaluation gate explains the finding and drafts the appeal.',
+        text: 'Generates explanations and appeal drafts using prompts that cleared the evaluation gate.',
         path: ['finding>llm', 'gate>llm'],
       },
       {
-        title: 'Check',
-        text: 'Citations, dollar figures and billing codes are checked against their sources before anyone sees them.',
+        title: 'Verify',
+        text: 'Python guardrails verify citations, dollar figures, and billing codes before returning the draft.',
         path: ['llm>rules', 'rules>appeal'],
       },
     ],

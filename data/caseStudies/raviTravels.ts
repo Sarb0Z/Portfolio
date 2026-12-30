@@ -3,9 +3,10 @@ import type { CaseStudy } from './types'
 const raviTravels: CaseStudy = {
   slug: 'ravi-travels',
   name: 'Ravi Travels',
+  category: 'Product Backends',
   summary:
-    'A marketplace for tourists, independent guides and travel agencies, with location search on PostGIS and one GraphQL contract for web and mobile.',
-  label: 'nearest first',
+    'Built a travel marketplace for tourists, guides, and agencies using PostGIS geospatial search, one shared GraphQL contract across web and mobile, and Redis-backed chat.',
+  label: 'PostGIS + GraphQL',
   year: '2025',
   kind: 'Personal',
   stack: [
@@ -20,47 +21,47 @@ const raviTravels: CaseStudy = {
     'Terraform',
   ],
   problem: [
-    'Independent tour guides mostly find work by word of mouth. Tourists can’t tell who is good, or who is near where they are going.',
-    'Ravi Travels lets a tourist book a trip, or post the trip they want and let guides and agencies make offers. That means search by place, booking, chat, reviews and payment that both sides can trust.',
+    'Independent tour guides rely largely on word of mouth, making it hard for travelers to find verified local guides nearby.',
+    'Ravi Travels supports direct trip bookings as well as custom trip requests where guides submit bids, requiring distance search, shared web/mobile API contracts, and live booking chat.',
   ],
   built: [
     {
-      title: 'Search by distance',
-      text: 'Every place has a geography column that a database trigger keeps in step with its coordinates. PostGIS filters by radius and sorts by distance.',
+      title: 'PostGIS radius and distance search',
+      text: 'Stores a geography column kept in sync with coordinates via a database trigger, letting PostGIS filter by radius and rank results by distance.',
     },
     {
-      title: 'Two ways to book',
-      text: 'Book a listed trip at once or on request, or post a blueprint with dates and a budget and pick from the offers.',
+      title: 'Direct booking and custom trip bids',
+      text: 'Supports instant or approval-based bookings for listed trips, plus custom trip requests where guides and agencies submit competing offers.',
     },
     {
-      title: 'One contract for web and mobile',
-      text: 'The GraphQL schema is written first. The API, the web app and the mobile app all generate their types from it.',
+      title: 'Schema-first GraphQL contract',
+      text: 'Generates TypeScript types for the NestJS API, Next.js web app, and Expo mobile app from one shared GraphQL schema.',
     },
     {
-      title: 'Bookings that talk',
-      text: 'Each booking has its own chat room, carried over GraphQL subscriptions and Redis.',
+      title: 'Per-booking Redis GraphQL chat',
+      text: 'Creates an isolated chat room for each booking, fan-out powered by GraphQL subscriptions over Redis.',
     },
   ],
   decisions: [
     {
-      choice: 'Let the database do the geography',
+      choice: 'Keep geospatial indexing in PostGIS',
       reason:
-        'Distance on a globe is easy to get slightly wrong in application code. PostGIS has already got it right, and it can use an index.',
+        'Great-circle distance calculations are easy to get subtly wrong in application code and cannot leverage database indexes efficiently. PostGIS handles both accurately.',
     },
     {
-      choice: 'Schema before code',
+      choice: 'Generate API and client types from one schema',
       reason:
-        'With two apps on one API, a renamed field should break a build. It should never reach somebody’s phone.',
+        'With both web and mobile consuming the same backend, schema-first codegen turns breaking field renames into compile-time errors instead of runtime failures.',
     },
     {
-      choice: 'Release payment in steps',
+      choice: 'Design milestone-based payment releases',
       reason:
-        'The design holds a tourist’s money and releases it on arrival, photo proof or an agreed date, so neither side has to go first.',
+        'Payments are structured to hold traveler funds and release on arrival, photo proof, or agreed date rather than settling everything upfront.',
     },
   ],
   result: [
-    'The API and web app run end to end, with staging deployed from GitHub Actions.',
-    'Still being built: payouts are partly in place, and the mobile app is behind the web app.',
+    'API and web app run end to end with staging deployed via GitHub Actions.',
+    'In progress: payout settlement flows are partially built and the Expo mobile app trails the web app.',
   ],
   system: {
     flow: `web[Web app] --> api[GraphQL API]
@@ -71,18 +72,18 @@ api --> redis[Redis]
 redis --> chat[Chat, updates]`,
     steps: [
       {
-        title: 'Agree',
-        text: 'One GraphQL schema generates the types for the API and both apps.',
+        title: 'Codegen',
+        text: 'One GraphQL schema generates shared types across the API, web, and mobile clients.',
         path: ['schema>api', 'web>api', 'mobile>api'],
       },
       {
-        title: 'Search',
-        text: 'PostGIS finds the trips within reach and puts the nearest first.',
+        title: 'Query',
+        text: 'PostGIS filters trips within radius and sorts nearest first using spatial indexes.',
         path: ['api>geo'],
       },
       {
-        title: 'Talk',
-        text: 'A booking opens a chat room, and messages arrive live through Redis.',
+        title: 'Message',
+        text: 'Each booking provisions a real-time chat room synced via Redis subscriptions.',
         path: ['api>redis', 'redis>chat'],
       },
     ],

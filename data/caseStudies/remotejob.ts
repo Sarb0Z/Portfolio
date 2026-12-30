@@ -3,9 +3,10 @@ import type { CaseStudy } from './types'
 const remotejob: CaseStudy = {
   slug: 'remotejob',
   name: 'RemoteJob and DataScrapper',
+  category: 'Systems & Infra',
   summary:
-    'A nightly pipeline that finds companies hiring remote engineers, works out who to talk to, and never emails anyone twice by accident.',
-  label: 'claim, then send',
+    'Built a nightly hiring-signal ingestion and outbound email pipeline with 11 source adapters, Postgres claim locks preventing duplicate sends, and automatic bounce breakers.',
+  label: 'Postgres claim locks',
   year: '2026',
   kind: 'Work',
   stack: [
@@ -21,51 +22,51 @@ const remotejob: CaseStudy = {
     'Puppeteer',
   ],
   problem: [
-    'The best time to talk to a company is while it is hiring. Finding those companies by hand means reading job boards every day, and the list is stale by the time it is done.',
-    'Automating it brings a harder problem. A process that sends email at night, on its own, has to survive a deploy, a crash or a dropped connection without sending the same person the same message twice.',
+    'Tracking companies actively hiring remote engineers by hand meant checking a dozen boards daily and working off stale lists.',
+    'Automating outbound emails on a nightly schedule carries a sharp failure mode: deploys, crashes, or dropped SMTP/API connections must never send duplicate emails to the same prospect.',
   ],
   built: [
     {
-      title: 'A nightly run',
-      text: 'Eleven source adapters share one contract. Each reads page by page, within a budget, and says whether it is healthy.',
+      title: '11-adapter nightly ingestion pipeline',
+      text: 'Implemented eleven job-source adapters behind one interface, each paginating within an explicit request budget and reporting its own health status.',
     },
     {
-      title: 'Classification',
-      text: 'An LLM sorts each post, so the brokers and the companies far too large to help drop out early.',
+      title: 'LLM role and company classifier',
+      text: 'Filters incoming posts automatically so staffing brokers and mismatched company sizes drop out before research begins.',
     },
     {
-      title: 'Research',
-      text: 'DataScrapper, the companion app, keeps the prospect lists, checks that addresses are real and watches for new freelance work, on ten scheduled jobs.',
+      title: 'DataScrapper research companion',
+      text: 'Rails and Sidekiq app managing prospect lists, verifying email addresses, and monitoring freelance postings across ten scheduled jobs.',
     },
     {
-      title: 'A sending engine',
-      text: 'Campaigns, follow-ups in the same thread, replies, bounces and unsubscribes, with a shared do-not-contact list and an audit trail.',
+      title: 'Transactional send-claim engine',
+      text: 'Manages threaded follow-ups, replies, bounces, unsubscribes, and a shared suppression list. Every send is claimed in Postgres under a lock after re-checking limits.',
     },
     {
-      title: 'Breakers',
-      text: 'Sending pauses by itself at an 8% bounce rate, and stays paused until the evidence, or a person, says the cause is gone.',
+      title: 'Automatic bounce circuit breakers',
+      text: 'Halts sending automatically at an 8% bounce rate and keeps campaigns paused until a fix or manual reset clears the breaker.',
     },
   ],
   decisions: [
     {
-      choice: 'An unknown outcome is never retried',
+      choice: 'Hold ambiguous send outcomes instead of auto-retrying',
       reason:
-        'If the connection drops while a message is leaving, it may have arrived. The lead is held for a person, because a missed email costs less than a double one.',
+        'If a network drop occurs mid-request, the message may already have been accepted. Holding the lead for manual review avoids accidental duplicate outreach.',
     },
     {
-      choice: 'Every night is a row in a table',
+      choice: 'Persist each nightly run as a database row',
       reason:
-        'A deploy at the wrong minute used to skip a night and nobody knew. Now each attempt is recorded, a missed night runs late, and silence raises an alarm.',
+        'A deploy timed during cron previously skipped a night silently. Recording run state in Postgres lets missed runs catch up and triggers alarms when runs go quiet.',
     },
     {
-      choice: 'If it can’t be checked, the answer is no',
+      choice: 'Fail closed on any failed eligibility check',
       reason:
-        'A send needs the campaign, the domain, the account and the recipient to all allow it. A failed check counts as a refusal.',
+        'Every send requires passing campaign, domain, account, and recipient suppression checks. If any check errors out, the send is blocked.',
     },
   ],
   result: [
-    'The shortlist is ready every morning without anyone reading a job board.',
-    'A second attempt at the same email fails in the database, before it can reach a mail server.',
+    'Delivers a fresh vetted company shortlist every morning automatically.',
+    'Duplicate send attempts fail inside Postgres before reaching Amazon SES.',
   ],
   system: {
     flow: `boards[Job sources] --> run[Nightly run]
@@ -78,28 +79,28 @@ events --> breaker[Breakers]
 breaker --> claim`,
     steps: [
       {
-        title: 'Collect',
-        text: 'Every night, one adapter per source reads new posts within its budget.',
+        title: 'Ingest',
+        text: 'Eleven source adapters pull new job posts each night within per-source budgets.',
         path: ['boards>run'],
       },
       {
-        title: 'Choose',
-        text: 'A classifier drops the wrong ones, and research finds the company and who to speak to.',
+        title: 'Qualify',
+        text: 'An LLM classifier removes poor fits; DataScrapper enriches company details and contacts.',
         path: ['run>sort', 'sort>research'],
       },
       {
         title: 'Claim',
-        text: 'The email is reserved in Postgres, under a lock, after every limit is checked again.',
+        text: 'Reserves the outbound send in Postgres under a lock after re-checking all limits and suppression lists.',
         path: ['research>claim'],
       },
       {
         title: 'Send',
-        text: 'Only a claimed email goes out.',
+        text: 'Dispatches only successfully claimed messages via Amazon SES.',
         path: ['claim>send'],
       },
       {
-        title: 'Listen',
-        text: 'Bounces and complaints open a breaker, which refuses the next claim.',
+        title: 'Guard',
+        text: 'Bounce and complaint webhooks open circuit breakers that block subsequent claims.',
         path: ['send>events', 'events>breaker', 'breaker>claim'],
       },
     ],

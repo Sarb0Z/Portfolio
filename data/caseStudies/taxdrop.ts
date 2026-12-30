@@ -3,62 +3,63 @@ import type { CaseStudy } from './types'
 const taxdrop: CaseStudy = {
   slug: 'taxdrop',
   name: 'TaxDrop',
+  category: 'Product Backends',
   summary:
-    'A US property-tax appeal service: a lookup that timed out at 5.7 seconds now returns in 43 ms, over 31.2 million parcels.',
-  label: '5.7 s → 43 ms',
+    'Fixed 30 to 60 second property-tax lookups over 31.2M parcels (California lookup from 5.7s timeout to 43 ms), expanded coverage 26x, and built an operator console.',
+  label: '5.7s → 43ms',
   year: '2026',
   kind: 'Work',
   role: 'Lead engineer',
   link: { href: 'https://www.taxdrop.com/', text: 'taxdrop.com' },
   stack: ['Python', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'Stripe', 'Vercel'],
   problem: [
-    'TaxDrop helps US homeowners lower their property tax. An address goes in, and the engine compares the county’s assessed value with similar homes and recent sales to estimate what an appeal could save.',
-    'Lookups took 30 to 60 seconds. Pricing numbers sat in several places, so nobody could say why an estimate had moved. And staff needed a developer for routine changes.',
+    'TaxDrop helps US homeowners across six states appeal property taxes by comparing county assessed values against similar nearby homes and recent sales.',
+    'Address lookups were taking 30 to 60 seconds and timing out. Pricing constants were scattered across modules, making quote changes hard to explain, and non-engineering staff needed a developer for routine operations.',
   ],
   built: [
     {
-      title: 'A fast comparables search',
-      text: 'The search was scanning every state to answer a question about one county. I indexed it, and the lookup that had been cancelled at 5.7 seconds came back in 43 ms.',
+      title: 'Indexed comparables search',
+      text: 'Eliminated full-dataset scans across states when querying a single county. Adding targeted indexes took a California lookup from a 5.7 second timeout down to 43 ms.',
     },
     {
-      title: 'County data at scale',
-      text: 'Production coverage in California grew from 207K to 5.34M parcels, inside a dataset of 31.2M that loads at night in a locked window, away from live traffic.',
+      title: 'Nightly locked county loader',
+      text: 'Expanded production California coverage from 207K to 5.34M parcels inside a 31.2M-parcel dataset, loaded overnight one state at a time behind a lock.',
     },
     {
-      title: 'One pricing ruleset',
-      text: 'Every pricing number moved into one documented set of rules, checked by replaying each state’s prices before and after.',
+      title: 'Unified pricing ruleset with replay checks',
+      text: 'Consolidated scattered pricing logic into one documented ruleset and validated the migration by replaying historical cases across every state before and after.',
     },
     {
-      title: 'An operator console',
-      text: 'Staff review reports, look up customers, schedule county loads, and change, test and publish Texas pricing rules through an approval queue.',
+      title: 'Operator console and approval queue',
+      text: 'Built internal tooling for staff to review reports, look up customers, schedule county loads, and edit, test, and publish Texas pricing rules through an approval queue.',
     },
     {
-      title: 'Payments in the customer app',
-      text: 'Stripe checkout, refunds and disputes moved out of a no-code app and into TaxDrop’s own.',
+      title: 'In-app Stripe checkout and disputes',
+      text: 'Migrated Stripe checkout, refunds, and dispute handling out of a no-code tool into the main customer application.',
     },
   ],
   decisions: [
     {
-      choice: 'Replay before you refactor pricing',
+      choice: 'Replay historical quotes before refactoring pricing',
       reason:
-        'A pricing change that looks harmless can move real quotes. Replaying recorded cases shows exactly which ones move, before a customer sees it.',
+        'Even small formula cleanups can shift customer quotes silently. Replaying recorded inputs against old and new implementations surfaced every diff before release.',
     },
     {
-      choice: 'One state at a time, at night',
+      choice: 'Serialize county loads in a nightly locked window',
       reason:
-        'Bulk loads and customer lookups want the same database. A locked window keeps them from ever competing for it.',
+        'Bulk ingests and live address lookups compete for the same Postgres I/O and locks. Restricting loads to one state at a time overnight keeps live latency predictable.',
     },
     {
-      choice: 'Give staff the controls, with an approval step',
+      choice: 'Gate staff pricing edits behind dry-run and approval',
       reason:
-        'The people who know the rules can change them. They try a change on real quotes first, and it goes through an approval queue before it counts.',
+        'Operators need to update Texas rules without filing tickets, so the console lets them preview diffs on real quotes and submit changes for approval before publishing.',
     },
   ],
   result: [
-    'A California lookup went from a 5.7 second timeout to 43 ms, about 130 times faster.',
-    'California coverage grew 26x, to 5.34M parcels.',
-    'The lookup test suite went from 7 minutes to 34 seconds.',
-    'Staff can run reviews, customer lookups, county loads and Texas pricing without a developer.',
+    'California lookup latency dropped from a 5.7s timeout to 43 ms (about 130x faster).',
+    'Production California coverage grew 26x, from 207K to 5.34M parcels.',
+    'Lookup test suite runtime fell from 7 minutes to 34 seconds.',
+    'Staff handle reviews, customer lookups, county loads, and Texas pricing without developer intervention.',
   ],
   system: {
     flow: `county[County records] --> loader[Nightly loader]
@@ -72,22 +73,22 @@ engine --> report[Evidence report]`,
     steps: [
       {
         title: 'Load',
-        text: 'County records load overnight, one state at a time, behind a lock.',
+        text: 'County parcel datasets ingest overnight, one state at a time, behind a lock.',
         path: ['county>loader', 'loader>parcels'],
       },
       {
-        title: 'Look up',
-        text: 'An address comes in and the engine finds comparable homes in the right county, by index.',
+        title: 'Query',
+        text: 'An incoming address matches comparable properties inside the target county via Postgres indexes.',
         path: ['home>engine', 'parcels>engine'],
       },
       {
-        title: 'Appeal',
-        text: 'The customer pays in the app with Stripe, and the engine builds the evidence.',
+        title: 'Generate',
+        text: 'After in-app Stripe checkout, the engine generates the appeal evidence report.',
         path: ['home>engine', 'engine>report'],
       },
       {
         title: 'Operate',
-        text: 'Staff change a pricing rule in the console, test it, and publish it through an approval queue.',
+        text: 'Staff test Texas pricing rule changes in the console and publish them through an approval queue.',
         path: ['staff>queue', 'queue>rules', 'rules>engine'],
       },
     ],

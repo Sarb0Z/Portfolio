@@ -3,61 +3,62 @@ import type { CaseStudy } from './types'
 const invisily: CaseStudy = {
   slug: 'invisily',
   name: 'Invisily',
+  category: 'Systems & Infra',
   summary:
-    'A zero-trust gateway taken from 200 to 5,000 concurrent TLS clients, and a policy engine moved from a cron job to events.',
-  label: '200 → 5,000',
+    'Scaled a C++ zero-trust TLS WebSocket gateway from 200 to 5,000 concurrent clients and replaced cron-based policy sweeps with event-driven updates.',
+  label: '200 → 5,000 TLS clients',
   year: '2024',
   kind: 'Work',
   role: 'Associate Software Engineer, Ebryx',
   link: { href: 'https://www.invisily.com/', text: 'invisily.com' },
   stack: ['C++', 'Python', 'TLS', 'WebSocket', 'Kafka', 'MySQL', 'Cython', 'Linux'],
   problem: [
-    'Invisily is a zero-trust network access platform. A device reaches a private application only through a gateway, and only if a policy says so.',
-    'The gateway topped out at about 200 clients. Policies were re-evaluated by a cron job, so a rule change waited for the next run and every run went over everything. And the product was moving from one installation per customer to a multi-tenant service, which made both problems worse.',
+    'Invisily is a zero-trust network access platform. Devices reach private applications only through a gateway that enforces per-device access policies.',
+    'When I joined, the C++ gateway topped out at roughly 200 concurrent clients. Policy updates waited on a cron job that swept every record on each tick. Moving from single-tenant installs to a multi-tenant service exposed both bottlenecks at once.',
   ],
   built: [
     {
-      title: 'A gateway that holds 5,000 clients',
-      text: 'I replaced blocking polling with non-blocking polling, pooled connections, batched Arena requests and set up Arena memory before the first client connects.',
+      title: 'Non-blocking TLS WebSocket gateway',
+      text: 'Replaced blocking polling with non-blocking I/O, pooled database and upstream connections, batched Arena requests, and pre-allocated Arena memory before accepting traffic.',
     },
     {
-      title: 'The failures only load exposes',
-      text: 'I stress-tested it well past normal traffic and fixed what broke. One was log rotation removing a file between a check and a read, which crashed a worker thread.',
+      title: 'Load testing and log-rotation race fix',
+      text: 'Stress-tested the gateway well past production load to catch rare failure paths, including a race where log rotation removed a file between existence check and read, crashing a worker thread.',
     },
     {
-      title: 'Policies that act on events',
-      text: 'A policy change now fires an event across the web portal, the controller and the database, in place of the scheduled sweep.',
+      title: 'Event-driven policy evaluation',
+      text: 'Replaced the scheduled sweep with events propagated across the web portal, controller, and MySQL database whenever a policy changes.',
     },
     {
-      title: 'Risk scores from live traffic',
-      text: 'A Kafka pipeline carries packet-level device data to the models that score users, services and devices. The same pipeline feeds training and live inference.',
+      title: 'Kafka risk-scoring pipeline',
+      text: 'Streamed packet-level device telemetry through Kafka into models scoring users, services, and devices, using the same pipeline for training and live inference.',
     },
     {
-      title: 'Ports to ARM and Solaris',
-      text: 'A gateway component moved from x86-64 to a Raspberry Pi so a client could run it on site, and the C++ client moved to Solaris for a bank.',
+      title: 'ARM and Solaris ports',
+      text: 'Ported a gateway component from x86-64 Ubuntu Server to ARM (Raspberry Pi) for on-premises client hardware, and ported the C++ client to Solaris for a bank deployment.',
     },
   ],
   decisions: [
     {
-      choice: 'Pay for memory at startup',
+      choice: 'Pre-allocate Arena memory at startup',
       reason:
-        'Thousands of clients can reconnect at once. Allocating per connection puts the most work on the gateway at the moment it has the least to spare.',
+        'When thousands of clients reconnect after a network blip, allocating per connection adds latency and fragmentation right when the gateway is already under peak load.',
     },
     {
-      choice: 'Send new rules only to the devices they cover',
+      choice: 'Scope policy pushes to affected devices',
       reason:
-        'Some of those devices are phones and small IoT boxes. Pushing every rule to every device is work the servers and the network can both do without.',
+        'Connected clients include phones and low-power IoT devices. Pushing only the rules that apply to a device cuts unnecessary bandwidth and CPU work on both ends.',
     },
     {
-      choice: 'Test the tunnelling APIs, then believe them',
+      choice: 'Verify undocumented Solaris tunnelling behavior',
       reason:
-        'The Solaris documentation was wrong. I worked out what the calls really did on the real system and built on that.',
+        'The platform documentation did not match how the Solaris tunnelling APIs behaved in practice. I ran targeted probes on the target OS and built against the observed behavior.',
     },
   ],
   result: [
-    'The gateway went from 200 to 5,000 concurrent TLS WebSocket clients.',
-    'Policy changes take effect as they happen, with 29% less database load measured in cProfile.',
-    'The Solaris client shipped and unblocked the bank’s deployment.',
+    'Scaled concurrent TLS WebSocket capacity from 200 to 5,000 clients per gateway.',
+    'Cut redundant database load 29% (measured in cProfile) by replacing cron sweeps with events.',
+    'Shipped the Solaris C++ client, unblocking a bank deployment.',
   ],
   system: {
     flow: `user[Device] --> gateway[C++ TLS gateway]
@@ -70,22 +71,22 @@ policy --> rules[Rules per device]`,
     steps: [
       {
         title: 'Connect',
-        text: 'A device opens a TLS WebSocket. Non-blocking polling lets one gateway hold thousands of them.',
+        text: 'Devices open persistent TLS WebSocket connections handled with non-blocking polling.',
         path: ['user>gateway'],
       },
       {
-        title: 'Watch',
-        text: 'Device data streams through Kafka to the models that score users, services and devices.',
+        title: 'Stream',
+        text: 'Packet-level device telemetry flows over Kafka to risk-scoring models.',
         path: ['gateway>kafka', 'kafka>risk'],
       },
       {
-        title: 'Decide',
-        text: 'The scores feed the policy engine, and an edited policy reaches it as an event.',
+        title: 'Evaluate',
+        text: 'Model scores and admin portal edits both trigger event-driven policy evaluation.',
         path: ['risk>policy', 'portal>policy'],
       },
       {
         title: 'Enforce',
-        text: 'Only the devices a rule covers receive it, and the gateway lets them through or refuses.',
+        text: 'Updated rules are sent only to matching devices, and the gateway enforces access to private apps.',
         path: ['policy>rules', 'gateway>app'],
       },
     ],
