@@ -29,6 +29,9 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   body {
     @apply bg-paper text-ink;
   }
