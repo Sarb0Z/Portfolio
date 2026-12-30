@@ -1,15 +1,6 @@
 import { cn } from '@/lib/utils'
 
-export type CoverVariant =
-  | 'fanout'
-  | 'mesh'
-  | 'tiers'
-  | 'partition'
-  | 'cipher'
-  | 'raster'
-  | 'faces'
-  | 'wave'
-  | 'grid'
+export type CoverVariant = 'partition' | 'cipher' | 'raster' | 'faces' | 'wave' | 'grid'
 
 // Deterministic pseudo-random so the server and client draw the same picture.
 function rng(seed: number) {
@@ -22,145 +13,6 @@ function rng(seed: number) {
 
 const W = 480
 const H = 300
-
-function Fanout() {
-  const targets = Array.from({ length: 14 }, (_, i) => 30 + i * 18)
-  return (
-    <g>
-      <circle cx={70} cy={H / 2} r={9} className="fill-accent" />
-      {targets.map((y, i) => (
-        <g key={i}>
-          <path
-            d={`M 79 ${H / 2} C 220 ${H / 2}, 260 ${y}, 400 ${y}`}
-            className={i % 5 === 2 ? 'stroke-accent' : 'stroke-current'}
-            strokeOpacity={i % 5 === 2 ? 0.9 : 0.35}
-            strokeWidth={1}
-            fill="none"
-          />
-          <circle cx={404} cy={y} r={3} className="fill-current" opacity={0.7} />
-        </g>
-      ))}
-      <text
-        x={70}
-        y={H / 2 + 34}
-        textAnchor="middle"
-        className="fill-current font-mono"
-        fontSize={10}
-        opacity={0.6}
-      >
-        200
-      </text>
-      <text x={430} y={H / 2 + 4} className="fill-current font-mono" fontSize={10} opacity={0.6}>
-        5,000
-      </text>
-    </g>
-  )
-}
-
-function Mesh() {
-  const r = rng(7)
-  const cols = 12
-  const rows = 7
-  const pts: [number, number, boolean][] = []
-  for (let y = 0; y < rows; y++)
-    for (let x = 0; x < cols; x++)
-      pts.push([40 + x * 36 + (r() - 0.5) * 8, 36 + y * 38 + (r() - 0.5) * 8, r() > 0.86])
-  return (
-    <g>
-      {pts.map(([x, y, hot], i) => {
-        const nx = pts[i + 1]
-        const ny = pts[i + cols]
-        return (
-          <g key={i}>
-            {nx && (i + 1) % cols !== 0 && (
-              <line
-                x1={x}
-                y1={y}
-                x2={nx[0]}
-                y2={nx[1]}
-                className="stroke-current"
-                strokeOpacity={0.18}
-              />
-            )}
-            {ny && (
-              <line
-                x1={x}
-                y1={y}
-                x2={ny[0]}
-                y2={ny[1]}
-                className="stroke-current"
-                strokeOpacity={0.18}
-              />
-            )}
-          </g>
-        )
-      })}
-      {pts.map(([x, y, hot], i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={y}
-          r={hot ? 4.5 : 2.2}
-          className={hot ? 'fill-accent' : 'fill-current'}
-          opacity={hot ? 1 : 0.6}
-        />
-      ))}
-    </g>
-  )
-}
-
-function Tiers() {
-  const rows = [
-    { y: 60, n: 1, w: 120 },
-    { y: 130, n: 3, w: 96 },
-    { y: 200, n: 7, w: 44 },
-  ]
-  return (
-    <g>
-      {rows.map((row, ri) => {
-        const total = row.n * row.w + (row.n - 1) * 14
-        const x0 = (W - total) / 2
-        return Array.from({ length: row.n }, (_, i) => {
-          const x = x0 + i * (row.w + 14)
-          return (
-            <g key={`${ri}-${i}`}>
-              <rect
-                x={x}
-                y={row.y}
-                width={row.w}
-                height={38}
-                rx={6}
-                className={ri === 0 ? 'fill-accent' : 'fill-none stroke-current'}
-                strokeOpacity={0.6}
-              />
-              {ri < rows.length - 1 && (
-                <line
-                  x1={x + row.w / 2}
-                  y1={row.y + 38}
-                  x2={W / 2}
-                  y2={rows[ri + 1].y}
-                  className="stroke-current"
-                  strokeOpacity={0.25}
-                />
-              )}
-            </g>
-          )
-        })
-      })}
-      <line x1={110} y1={250} x2={370} y2={250} className="stroke-accent" strokeDasharray="4 6" />
-      <text
-        x={W / 2}
-        y={272}
-        textAnchor="middle"
-        className="fill-current font-mono"
-        fontSize={10}
-        opacity={0.6}
-      >
-        review gate
-      </text>
-    </g>
-  )
-}
 
 function Partition() {
   const rects: { x: number; y: number; w: number; h: number; d: number }[] = []
@@ -338,9 +190,6 @@ function Grid() {
 }
 
 const variants: Record<CoverVariant, () => JSX.Element> = {
-  fanout: Fanout,
-  mesh: Mesh,
-  tiers: Tiers,
   partition: Partition,
   cipher: Cipher,
   raster: Raster,

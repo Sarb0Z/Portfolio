@@ -10,53 +10,10 @@ export interface Project {
   href: string
   stack: string[]
   year: string
-  kind: 'Work' | 'Open source' | 'Personal' | 'University'
-  featured?: boolean
+  kind: 'Personal' | 'University'
 }
 
 const projectsData: Project[] = [
-  {
-    id: 'gateway',
-    title: 'C++ TLS gateway, 200 to 5,000 concurrent clients',
-    blurb: 'A zero-trust network gateway scaled 25x without new hardware.',
-    description:
-      'At Ebryx I took a C++ gateway from 200 to 5,000 concurrent TLS WebSocket clients by replacing blocking polling with non-blocking polling, pooling connections, batching Arena requests, and initializing Arena memory up front. Then I stress-tested it past normal traffic and fixed the failure paths that only showed up there, including a log-rotation race that removed a file between check and read and crashed a worker thread. The same platform got an auto-update migration system for its move to multi-tenancy and a component ported from x86-64 to ARM for on-prem deployment.',
-    cover: 'fanout',
-    label: '200 to 5,000 clients',
-    href: '/experience',
-    stack: ['C++', 'TLS', 'WebSocket', 'Linux', 'Python', 'MySQL'],
-    year: '2024',
-    kind: 'Work',
-    featured: true,
-  },
-  {
-    id: 'mailstation',
-    title: 'Mailstation, enterprise email infrastructure',
-    blurb: 'Built solo. 200K+ emails a day across 1,000+ domains.',
-    description:
-      'A production email platform built alone in about two months. A multi-channel campaign engine with A/B logic and threaded follow-ups sits on KumoMTA and Amazon SES edge nodes, each running a Python agent daemon. Automated SPF, DKIM, and DMARC lifecycle, Redis-locked graduated warmup, blacklist monitoring, and bi-directional Salesforce sync. It replaced the Salesforce email tool it was measured against and beat it on campaign response rates.',
-    cover: 'mesh',
-    label: '200K+ / day',
-    href: '/blog/silent-integration-failure',
-    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Celery', 'KumoMTA', 'AWS SES', 'React'],
-    year: '2026',
-    kind: 'Work',
-    featured: true,
-  },
-  {
-    id: 'colloid-swarm',
-    title: 'Colloid Swarm',
-    blurb: 'A multi-agent engineering harness now used by about 50 engineers.',
-    description:
-      'A portable multi-agent development scaffold, adopted as the company-wide engineering harness for roughly 50 engineers. Seven delegating personas route work across three cost and capability tiers, planning and architecture stay at the top tier, and hostile review runs as an independent gate rather than the implementer grading its own work. Canonical instructions, skills, hook policies, and the MCP server registry live in one engine-neutral layer with thin adapters for Claude Code, Codex, Kimi, and GitHub Copilot. An exporter transplants the scaffold into a target repository at a pinned commit.',
-    cover: 'tiers',
-    label: '7 personas, 3 tiers',
-    href: 'https://github.com/Sarb0Z/colloid-swarm',
-    stack: ['Python', 'Bash', 'Claude Code', 'Codex', 'MCP'],
-    year: '2026',
-    kind: 'Open source',
-    featured: true,
-  },
   {
     id: 'npi',
     title: 'NPI Discovery Service',

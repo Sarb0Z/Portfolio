@@ -24,7 +24,7 @@ const Header = () => {
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {headerNavLinks
-            .filter((link) => link.href !== '/')
+            .filter((link) => !link.menuOnly)
             .map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`)
               return (

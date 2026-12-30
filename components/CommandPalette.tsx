@@ -17,8 +17,17 @@ import {
 } from 'kbar'
 import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
-import projectsData from '@/data/projectsData'
 import { cn } from '@/lib/utils'
+
+/* One entry under "Work". The layout builds the list, so the project texts stay out of the
+   browser bundle. */
+export interface WorkEntry {
+  id: string
+  name: string
+  label: string
+  keywords: string
+  href: string
+}
 
 interface SearchDoc {
   path: string
@@ -26,15 +35,6 @@ interface SearchDoc {
   summary?: string
   date: string
   tags?: string[]
-}
-
-const NAV_KEYS: Record<string, string> = {
-  '/': 'h',
-  '/projects': 'w',
-  '/blog': 'b',
-  '/experience': 'e',
-  '/about': 'a',
-  '/bookmarks': 'k',
 }
 
 /* Posts are registered lazily, the first time the palette opens. */
@@ -132,14 +132,20 @@ function Results() {
   )
 }
 
-export default function CommandPalette({ children }: { children: ReactNode }) {
+export default function CommandPalette({
+  work,
+  children,
+}: {
+  work: WorkEntry[]
+  children: ReactNode
+}) {
   const router = useRouter()
 
   const actions = useMemo<Action[]>(() => {
     const pages: Action[] = headerNavLinks.map((link) => ({
       id: `page:${link.href}`,
       name: link.title,
-      shortcut: ['g', NAV_KEYS[link.href] ?? ''].filter(Boolean),
+      shortcut: ['g', link.key],
       keywords: `go ${link.title.toLowerCase()}`,
       section: 'Pages',
       perform: () => router.push(link.href),
@@ -176,19 +182,17 @@ export default function CommandPalette({ children }: { children: ReactNode }) {
         perform: () => window.location.assign(`mailto:${siteMetadata.email}`),
       },
     ]
-    const work: Action[] = projectsData.map((project) => ({
-      id: `work:${project.id}`,
-      name: project.title,
-      subtitle: project.label,
-      keywords: [project.blurb, project.kind, ...project.stack].join(' '),
+    const projects: Action[] = work.map(({ id, name, label, keywords, href }) => ({
+      id: `work:${id}`,
+      name,
+      subtitle: label,
+      keywords,
       section: 'Work',
       perform: () =>
-        project.href.startsWith('http')
-          ? window.open(project.href, '_blank', 'noopener')
-          : router.push(project.href),
+        href.startsWith('http') ? window.open(href, '_blank', 'noopener') : router.push(href),
     }))
-    return [...pages, ...work, ...links]
-  }, [router])
+    return [...pages, ...projects, ...links]
+  }, [router, work])
 
   return (
     <KBarProvider actions={actions} options={{ enableHistory: false }}>

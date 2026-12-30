@@ -84,7 +84,7 @@ export function ArrowLink({
 export function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="font-mono text-2xl tabular-nums tracking-tight text-ink md:text-[2rem]">
+      <span className="font-mono text-lg max-sm:whitespace-nowrap tabular-nums tracking-tight text-ink transition-colors group-hover:text-accent lg:text-2xl xl:text-[1.75rem]">
         {value}
       </span>
       <span className="text-sm text-muted">{label}</span>

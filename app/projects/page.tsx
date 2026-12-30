@@ -1,16 +1,18 @@
+import caseStudies from '@/data/caseStudies'
 import projectsData from '@/data/projectsData'
-import { ProjectLog } from '@/components/ProjectRow'
+import { CaseStudyRows } from '@/components/CaseStudyCards'
+import ProjectLog from '@/components/ProjectLog'
 import PageTitle from '@/components/PageTitle'
-import { Eyebrow } from '@/components/design'
+import { Eyebrow, SectionHeading } from '@/components/design'
 import { genPageMetadata } from 'app/seo'
 
 export const metadata = genPageMetadata({
   title: 'Work',
-  description: 'Selected systems, infrastructure, and side projects by Abdul Rafay Zahid.',
+  description:
+    'Case studies by Abdul Rafay Zahid: network gateways, email infrastructure, property-tax and medical billing engines, voice agents and marketplaces.',
 })
 
 export default function Projects() {
-  const featuredIds = projectsData.filter((p) => p.featured).map((p) => p.id)
   return (
     <>
       <div className="rise max-w-3xl pb-12">
@@ -19,14 +21,17 @@ export default function Projects() {
           <PageTitle>Things that had to hold up</PageTitle>
         </div>
         <p className="mt-5 text-lg text-muted">
-          A gateway that took 25x its original load, an email platform built alone, and the smaller
-          pieces that taught me the rest. Hardest and lowest-level first.
-        </p>
-        <p className="mt-4 font-mono text-xs text-muted">
-          {projectsData.length} entries. Click a row to expand it.
+          Each case study covers the problem, a diagram you can step through, the decisions and what
+          changed.
         </p>
       </div>
-      <ProjectLog projects={projectsData} openIds={featuredIds} />
+      <CaseStudyRows studies={caseStudies} />
+      <section className="pt-20">
+        <SectionHeading title="Smaller pieces" aside="click a row to expand" />
+        <div className="pt-8">
+          <ProjectLog projects={projectsData} />
+        </div>
+      </section>
     </>
   )
 }

@@ -8,7 +8,8 @@ export default function Footer() {
         <div className="space-y-3">
           <p className="display text-2xl">Abdul Rafay Zahid</p>
           <p className="max-w-xs text-sm text-muted">
-            Backend and systems engineer in Karachi. Open to remote work and sponsored relocation.
+            Backend and systems engineer in Karachi. Open to remote work, sponsored relocation and
+            client projects.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-6 text-sm">
@@ -32,6 +33,16 @@ export default function Footer() {
             <li>
               <Link href="/about" className="link-underline">
                 About
+              </Link>
+            </li>
+            <li>
+              <Link href="/hire" className="link-underline">
+                Work with me
+              </Link>
+            </li>
+            <li>
+              <Link href="/bookmarks" className="link-underline">
+                Bookmarks
               </Link>
             </li>
           </ul>
