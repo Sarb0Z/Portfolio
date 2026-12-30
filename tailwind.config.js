@@ -3,14 +3,16 @@ const { fontFamily } = require('tailwindcss/defaultTheme')
 
 const ink = 'rgb(var(--ink))'
 const muted = 'rgb(var(--muted))'
-const line = 'rgb(var(--ink) / 0.14)'
+const accent = 'rgb(var(--accent))'
+const line = 'rgb(var(--ink) / 0.11)'
+const rule = 'rgb(var(--ink) / 0.22)'
 
-/** @type {import("tailwindcss/types").Config } */
+/** @type {import("tailwindcss/types").Config} */
 module.exports = {
   content: [
     './app/**/*.{js,ts,jsx,tsx}',
-    './components/**/*.{js,ts,tsx}',
-    './layouts/**/*.{js,ts,tsx}',
+    './components/**/*.{js,ts,jsx,tsx}',
+    './layouts/**/*.{js,ts,jsx,tsx}',
     './data/**/*.mdx',
     './data/**/*.{js,ts,tsx}',
   ],
@@ -18,31 +20,36 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['var(--font-sans)', ...fontFamily.sans],
+        mono: ['var(--font-mono)', ...fontFamily.mono],
       },
       /* The whole scale. lib/utils.ts lists these names too, so class merging knows them. */
       fontSize: {
         display: [
-          'clamp(2.25rem, 1.35rem + 3.9vw, 4rem)',
-          { lineHeight: '1.04', letterSpacing: '-0.035em', fontWeight: '700' },
+          'clamp(2.2rem, 1.35rem + 3.2vw, 3.5rem)',
+          { lineHeight: '1.08', letterSpacing: '-0.032em', fontWeight: '700' },
         ],
         statement: [
-          'clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem)',
-          { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '600' },
+          'clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem)',
+          { lineHeight: '1.28', letterSpacing: '-0.018em', fontWeight: '600' },
         ],
-        heading: ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.012em' }],
-        body: ['1.0625rem', { lineHeight: '1.6' }],
-        small: ['0.9375rem', { lineHeight: '1.55' }],
+        heading: ['1.25rem', { lineHeight: '1.38', letterSpacing: '-0.012em' }],
+        body: ['1rem', { lineHeight: '1.65' }],
+        small: ['0.875rem', { lineHeight: '1.55' }],
       },
       colors: {
         paper: 'rgb(var(--paper) / <alpha-value>)',
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        subtle: 'rgb(var(--subtle) / <alpha-value>)',
         ink: 'rgb(var(--ink) / <alpha-value>)',
         muted: 'rgb(var(--muted) / <alpha-value>)',
-        mark: 'rgb(var(--mark) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         line,
+        rule,
       },
       maxWidth: {
         site: '68rem',
-        prose: '40rem',
+        prose: '42rem',
       },
       /* A section's title, and its content beside it. */
       gridTemplateColumns: {
@@ -53,23 +60,23 @@ module.exports = {
           css: {
             '--tw-prose-body': ink,
             '--tw-prose-headings': ink,
-            '--tw-prose-lead': ink,
-            '--tw-prose-links': ink,
+            '--tw-prose-lead': muted,
+            '--tw-prose-links': accent,
             '--tw-prose-bold': ink,
             '--tw-prose-counters': muted,
             '--tw-prose-bullets': muted,
             '--tw-prose-hr': line,
             '--tw-prose-quotes': ink,
-            '--tw-prose-quote-borders': ink,
+            '--tw-prose-quote-borders': accent,
             '--tw-prose-captions': muted,
             '--tw-prose-code': ink,
             '--tw-prose-pre-code': ink,
             '--tw-prose-pre-bg': 'transparent',
-            '--tw-prose-th-borders': ink,
+            '--tw-prose-th-borders': rule,
             '--tw-prose-td-borders': line,
-            fontSize: '1.0625rem',
-            lineHeight: '1.65',
-            maxWidth: '40rem',
+            fontSize: '1rem',
+            lineHeight: '1.7',
+            maxWidth: '42rem',
           },
         },
       },

@@ -2,7 +2,7 @@
 
 import { ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
 
-const LABELS = { idle: 'Copy', copied: 'Copied', failed: 'Could not copy' }
+const LABELS = { idle: 'Copy', copied: 'Copied', failed: 'Failed' }
 const RESET_MS = 2000
 
 /* A code block with a button that copies it. */
@@ -26,14 +26,18 @@ export default function Pre(props: ComponentPropsWithoutRef<'pre'>) {
   }
 
   return (
-    <div className="my-8 border border-line">
-      <div className="flex justify-end px-4">
-        <button type="button" onClick={copy} className="link min-h-11 text-small">
+    <div className="my-6 overflow-hidden rounded-lg border border-line bg-subtle/80">
+      <div className="flex items-center justify-end border-b border-line px-3 py-1">
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex min-h-9 items-center rounded px-2 font-mono text-xs text-muted transition-colors hover:bg-surface hover:text-ink"
+        >
           <span aria-live="polite">{LABELS[state]}</span>
           <span className="sr-only"> code</span>
         </button>
       </div>
-      <div className="px-4 pb-4">
+      <div className="p-4">
         {/* Focusable, so that the arrow keys can scroll a long line. */}
         <pre {...props} ref={block} tabIndex={0} />
       </div>

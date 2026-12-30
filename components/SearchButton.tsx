@@ -12,9 +12,11 @@ export default function SearchButton() {
       onClick={query.toggle}
       aria-label="Search the site"
       title="Search (Cmd or Ctrl + K)"
-      className="inline-flex h-11 w-11 items-center justify-center md:-mr-3"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-ink md:h-9 md:w-auto md:gap-2 md:border md:border-line md:bg-surface md:px-3 md:text-small md:hover:border-rule"
     >
-      <Search size={19} aria-hidden />
+      <Search size={16} aria-hidden />
+      <span className="hidden md:inline">Search</span>
+      <kbd className="kbd hidden md:inline-flex">⌘K</kbd>
     </button>
   )
 }

@@ -3,17 +3,18 @@
 @tailwind utilities;
 
 /*
- * One look: black ink on white paper, and a highlighter. The marker colour means "the part you
- * chose" (a step, a page, the row under the pointer, selected text) and appears nowhere else. It is
- * faint against white, so it comes with a second sign, an underline or a full ink outline; selected
- * text alone goes without.
+ * Warm editorial light mode: off-white paper canvas, crisp white working surfaces,
+ * charcoal ink, and one deep cobalt accent reserved for active states, links, and diagram focus.
  */
 :root {
   color-scheme: light;
-  --paper: 255 255 255;
-  --ink: 17 17 17;
-  --muted: 92 92 92;
-  --mark: 255 233 74;
+  --paper: 250 249 246;
+  --surface: 255 255 255;
+  --subtle: 242 241 236;
+  --ink: 20 20 19;
+  --muted: 82 82 78;
+  --accent: 29 78 216;
+  --accent-soft: 239 244 255;
 }
 
 @layer base {
@@ -43,15 +44,14 @@
   p {
     text-wrap: pretty;
   }
-  /* Browsers set list numbers in tabular figures, which in this typeface leaves a gap: "1 ." */
   li::marker {
     font-variant-numeric: normal;
   }
   ::selection {
-    @apply bg-mark text-ink;
+    @apply bg-accent-soft text-ink;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-4 outline-ink;
+    @apply outline outline-2 outline-offset-2 outline-accent;
   }
   * {
     -webkit-tap-highlight-color: transparent;
@@ -63,73 +63,81 @@
 
 @layer components {
   .link {
-    @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+    @apply text-ink underline decoration-ink/30 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent;
   }
-  .marked {
-    @apply underline decoration-2 underline-offset-4;
-    background: linear-gradient(rgb(var(--mark)), rgb(var(--mark))) 0 50% / 100% 92% no-repeat;
+  .accent-link {
+    @apply font-medium text-accent underline decoration-accent/35 decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-accent;
   }
   .kbd {
-    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-line px-1 font-mono text-xs leading-none text-muted;
+    @apply inline-flex h-5 min-w-5 shrink-0 items-center justify-center whitespace-nowrap rounded border border-line bg-subtle px-1.5 font-mono text-xs leading-none text-muted;
   }
 }
 
-/* A row that is one link: the pointer, or the keyboard, runs the marker over its title. */
+/* Row hover/focus treatment for linked entries */
 .row-title {
-  background: linear-gradient(rgb(var(--mark)), rgb(var(--mark))) 0 50% / 0% 92% no-repeat;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .row-title {
-    transition: background-size 220ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
+  @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150;
 }
 .row:focus-within .row-title {
-  @apply underline decoration-2 underline-offset-4;
-  background-size: 100% 92%;
+  @apply text-accent decoration-accent/60;
 }
 @media (hover: hover) {
   .row:hover .row-title {
-    @apply underline decoration-2 underline-offset-4;
-    background-size: 100% 92%;
+    @apply text-accent decoration-accent/60;
   }
 }
 
 /*
  * System diagrams. lib/systemDiagram.ts strips beautiful-mermaid's own stylesheet, so the variables
- * that its boxes, stores and lines read (the ones starting with --_) are defined here. It also writes
- * the steps each part belongs to on it, and the checked radio button of components/SystemTrace.tsx
- * picks the step, with no script.
+ * that its boxes, stores and lines read (the ones starting with --_) are defined here.
+ * SystemTraceInteractive.tsx sets data-active-step="N" on the wrapper.
  */
 .system-diagram {
-  --_text: rgb(var(--ink));
-  --_arrow: rgb(var(--ink));
+  --_text: rgb(var(--ink) / 0.86);
+  --_arrow: rgb(var(--ink) / 0.35);
 }
 .system-diagram svg {
   @apply block h-auto w-full;
 }
 .system-diagram text {
-  @apply font-sans;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 .system-diagram .node {
-  --_node-fill: var(--part-fill, rgb(var(--paper)));
-  --_node-stroke: var(--part-stroke, rgb(var(--ink) / 0.55));
+  --_node-fill: var(--part-fill, rgb(var(--surface)));
+  --_node-stroke: var(--part-stroke, rgb(var(--ink) / 0.24));
 }
 .system-diagram .node :is(rect, ellipse, line) {
-  stroke-width: var(--part-width, 1);
+  stroke-width: var(--part-width, 1.25);
+  transition:
+    fill 160ms ease-out,
+    stroke 160ms ease-out,
+    stroke-width 160ms ease-out;
+}
+.system-diagram .node text {
   transition: fill 160ms ease-out;
 }
 .system-diagram .edge {
-  --_line: var(--part-stroke, rgb(var(--ink) / 0.55));
-  stroke-width: var(--part-width, 1);
+  --_line: var(--part-stroke, rgb(var(--ink) / 0.24));
+  stroke-width: var(--part-width, 1.25);
+  transition:
+    stroke 160ms ease-out,
+    stroke-width 160ms ease-out;
 }
-.trace:has(.step:nth-child(1) :checked) [data-steps~='1'],
-.trace:has(.step:nth-child(2) :checked) [data-steps~='2'],
-.trace:has(.step:nth-child(3) :checked) [data-steps~='3'],
-.trace:has(.step:nth-child(4) :checked) [data-steps~='4'],
-.trace:has(.step:nth-child(5) :checked) [data-steps~='5'] {
-  --part-fill: rgb(var(--mark));
-  --part-stroke: rgb(var(--ink));
+.trace[data-active-step='1'] [data-steps~='1'],
+.trace[data-active-step='2'] [data-steps~='2'],
+.trace[data-active-step='3'] [data-steps~='3'],
+.trace[data-active-step='4'] [data-steps~='4'],
+.trace[data-active-step='5'] [data-steps~='5'] {
+  --part-fill: rgb(var(--accent-soft));
+  --part-stroke: rgb(var(--accent));
   --part-width: 2;
+}
+.trace[data-active-step='1'] .node[data-steps~='1'] text,
+.trace[data-active-step='2'] .node[data-steps~='2'] text,
+.trace[data-active-step='3'] .node[data-steps~='3'] text,
+.trace[data-active-step='4'] .node[data-steps~='4'] text,
+.trace[data-active-step='5'] .node[data-steps~='5'] text {
+  fill: rgb(var(--ink));
+  font-weight: 600;
 }
 @supports (fill: context-stroke) {
   .system-diagram marker polygon {
@@ -138,23 +146,26 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .system-diagram .node :is(rect, ellipse, line) {
+  .system-diagram .node :is(rect, ellipse, line),
+  .system-diagram .node text,
+  .system-diagram .edge,
+  .row-title {
     transition: none;
   }
 }
 
 /* Posts and the About text */
 .prose a {
-  @apply font-normal underline decoration-1 underline-offset-4 hover:decoration-2;
+  @apply font-normal text-accent underline decoration-accent/35 decoration-1 underline-offset-4 hover:decoration-accent;
 }
 .prose :is(h2, h3, h4) {
-  @apply scroll-mt-6 font-bold;
+  @apply scroll-mt-20 font-bold tracking-tight text-ink;
 }
 .prose h2 {
-  @apply text-heading;
+  @apply mt-10 text-heading;
 }
 .prose :is(h3, h4) {
-  @apply text-body;
+  @apply text-body font-semibold;
 }
 .prose h4 {
   @apply text-muted;
@@ -163,7 +174,7 @@
   font-family: var(--font-italic), var(--font-sans), sans-serif;
 }
 .prose code {
-  @apply rounded-sm bg-ink/5 px-1 py-0.5 font-mono text-[0.88em] font-normal;
+  @apply rounded border border-line bg-subtle px-1.5 py-0.5 font-mono text-[0.86em] font-normal text-ink;
 }
 .prose code::before,
 .prose code::after {
@@ -173,10 +184,10 @@
   @apply m-0 overflow-x-auto rounded-none bg-transparent p-0 text-small text-ink;
 }
 .prose pre code {
-  @apply bg-transparent p-0;
+  @apply border-0 bg-transparent p-0;
 }
 .prose blockquote {
-  @apply border-l border-ink not-italic text-ink;
+  @apply border-l-2 border-accent pl-4 not-italic text-ink;
 }
 
 /* The task lists and footnotes that remark-gfm writes */

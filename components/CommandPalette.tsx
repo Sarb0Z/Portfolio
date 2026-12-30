@@ -78,7 +78,7 @@ function Results() {
   if (results.length === 0) {
     return (
       <p className="px-4 py-8 text-small text-muted">
-        No match. Try a page name, a post title, or a tag.
+        No matches. Try a page name, project, post title, or tag.
       </p>
     )
   }
@@ -87,18 +87,25 @@ function Results() {
       items={results}
       onRender={({ item, active }) =>
         typeof item === 'string' ? (
-          <div className="px-4 pb-1 pt-5 text-small font-bold">{item}</div>
+          <div className="px-4 pb-1.5 pt-4 font-mono text-xs font-medium text-muted">{item}</div>
         ) : (
           <div
             className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 text-small',
-              active && 'bg-mark ring-1 ring-inset ring-ink'
+              'flex min-h-11 cursor-pointer items-center justify-between gap-4 border-l-2 px-4 text-small transition-colors',
+              active
+                ? 'border-accent bg-accent-soft text-ink'
+                : 'border-transparent text-ink hover:bg-subtle'
             )}
           >
             <div className="flex min-w-0 items-baseline gap-3">
-              <span className="truncate">{item.name}</span>
+              <span className="truncate font-medium">{item.name}</span>
               {item.subtitle && (
-                <span className={cn('truncate', active ? 'text-ink' : 'text-muted')}>
+                <span
+                  className={cn(
+                    'truncate font-mono text-xs tabular-nums',
+                    active ? 'text-accent' : 'text-muted'
+                  )}
+                >
                   {item.subtitle}
                 </span>
               )}
@@ -188,22 +195,22 @@ export default function CommandPalette({
     >
       <PostActions />
       <KBarPortal>
-        <div role="dialog" aria-modal="true" aria-label="Search the site">
-          <KBarPositioner className="z-10 bg-paper/80">
-            <KBarAnimator className="w-full max-w-xl overflow-hidden border border-ink bg-paper text-ink">
-              <div className="flex items-center gap-3 border-b border-ink px-4">
+        <KBarPositioner className="z-50 bg-ink/30 p-4 backdrop-blur-[2px]">
+          <KBarAnimator className="w-full max-w-xl overflow-hidden rounded-xl border border-rule bg-surface text-ink shadow-xl">
+            <div role="dialog" aria-modal="true" aria-label="Search the site">
+              <div className="flex items-center gap-3 border-b border-line px-4">
                 <KBarSearch
-                  defaultPlaceholder="Jump to a page, post, or link"
+                  defaultPlaceholder="Search pages, case studies, posts, or links..."
                   className="h-14 w-full border-0 bg-transparent p-0 text-body text-ink placeholder:text-muted focus:outline-none focus:ring-0"
                 />
                 <kbd className="kbd hidden sm:inline-flex">esc</kbd>
               </div>
-              <div className="pb-2">
+              <div className="max-h-[60vh] overflow-y-auto pb-2">
                 <Results />
               </div>
-            </KBarAnimator>
-          </KBarPositioner>
-        </div>
+            </div>
+          </KBarAnimator>
+        </KBarPositioner>
       </KBarPortal>
       {children}
     </KBarProvider>

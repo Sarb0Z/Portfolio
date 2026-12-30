@@ -1,7 +1,7 @@
 import 'css/tailwind.css'
 
 import type { Metadata, Viewport } from 'next'
-import { Schibsted_Grotesk } from 'next/font/google'
+import { JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google'
 import CommandPalette, { type WorkEntry } from '@/components/CommandPalette'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -18,8 +18,14 @@ const italic = Schibsted_Grotesk({
   preload: false,
   variable: '--font-italic',
 })
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-mono',
+})
 
-export const viewport: Viewport = { colorScheme: 'light', themeColor: '#ffffff' }
+export const viewport: Viewport = { colorScheme: 'light', themeColor: '#faf9f6' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
@@ -88,11 +94,14 @@ const work: WorkEntry[] = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={siteMetadata.language} className={`${sans.variable} ${italic.variable}`}>
+    <html
+      lang={siteMetadata.language}
+      className={`${sans.variable} ${italic.variable} ${mono.variable}`}
+    >
       <body>
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:bg-paper focus:px-4 focus:py-3 focus:font-semibold"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-ink focus:bg-surface focus:px-4 focus:py-2.5 focus:text-small focus:font-semibold focus:text-ink focus:shadow-sm"
         >
           Skip to content
         </a>

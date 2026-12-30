@@ -6,20 +6,34 @@ import { cn } from '@/lib/utils'
 export default function Topics({ current }: { current?: string }) {
   const tags = Object.entries(tagData as Record<string, number>).sort(([, a], [, b]) => b - a)
   return (
-    <ul className="-mt-2 flex flex-wrap gap-x-6">
-      {tags.map(([tag]) => (
-        <li key={tag}>
-          <Link
-            href={`/tags/${tag}`}
-            aria-current={tag === current ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center"
-          >
-            <span className={cn(tag === current ? 'marked' : 'link')}>
-              {tag.replaceAll('-', ' ')}
-            </span>
-          </Link>
-        </li>
-      ))}
+    <ul className="flex flex-wrap gap-2">
+      {tags.map(([tag, count]) => {
+        const active = tag === current
+        return (
+          <li key={tag}>
+            <Link
+              href={`/tags/${tag}`}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-small transition-colors',
+                active
+                  ? 'border-accent bg-accent-soft font-medium text-accent'
+                  : 'border-line bg-surface text-ink hover:border-rule hover:bg-subtle'
+              )}
+            >
+              <span>{tag.replaceAll('-', ' ')}</span>
+              <span
+                className={cn(
+                  'font-mono text-xs tabular-nums',
+                  active ? 'text-accent' : 'text-muted'
+                )}
+              >
+                {count}
+              </span>
+            </Link>
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -54,9 +54,11 @@ function draw(slug: string, { flow, steps }: System, direction: Direction): stri
       /* The library's start arrow already points back, so reversing it again hides it under the box. */
       .replace('orient="auto-start-reverse"', 'orient="auto"')
       .replace(/arrowhead/g, `${slug}-${direction}-arrowhead`)
+      .replace(/<rect([^>]*?)\s+rx="0"([^>]*?)>/g, '<rect$1 rx="6"$2>')
+      .replace(/<rect([^>]*?)\s+ry="0"([^>]*?)>/g, '<rect$1 ry="6"$2>')
       .replace(/<svg [^>]*?viewBox="([^"]*)"[^>]*>/, (_, viewBox) => {
         const maxWidth = Math.round(width * MAX_SCALE)
-        return `<svg viewBox="${viewBox}" style="max-width:${maxWidth}px" aria-hidden="true" focusable="false">`
+        return `<svg viewBox="${viewBox}" style="max-width:${maxWidth}px;margin:0 auto" aria-hidden="true" focusable="false">`
       })
   )
 }
