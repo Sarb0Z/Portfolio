@@ -140,8 +140,10 @@ details > summary::-webkit-details-marker {
 .prose code::after {
   content: none;
 }
+/* Code stays on the dark surface in both themes: the colours in prism.css are made for it. */
 .prose pre {
-  @apply rounded-lg border hairline bg-surface;
+  @apply rounded-lg border hairline;
+  background: rgb(20 20 22);
 }
 .prose pre code {
   @apply bg-transparent p-0;
