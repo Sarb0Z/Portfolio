@@ -4233,6 +4233,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"beautiful-mermaid@npm:1.1.3":
+  version: 1.1.3
+  resolution: "beautiful-mermaid@npm:1.1.3"
+  dependencies:
+    elkjs: ^0.11.0
+    entities: ^7.0.1
+  checksum: a25e18252455d3e12ca656ad3a8ed644aa17ee6f06cdb5832f95b3e703d2e3fc8dea4e4c9b3410c4435c3eec47887d78f4ba0b224e0e6c082834622df134c036
+  languageName: node
+  linkType: hard
+
 "binary-extensions@npm:^2.0.0":
   version: 2.3.0
   resolution: "binary-extensions@npm:2.3.0"
@@ -5143,6 +5153,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"elkjs@npm:^0.11.0":
+  version: 0.11.1
+  resolution: "elkjs@npm:0.11.1"
+  checksum: 825d911a9b5ab7213ad5c491f361640c6c09409c615a2b34a0590cd49b459ba50a9e9a328ec7aca3f24f5eb86c35acc73186a9ab5741a7121595c361a7f2b791
+  languageName: node
+  linkType: hard
+
 "emoji-regex@npm:^10.3.0":
   version: 10.6.0
   resolution: "emoji-regex@npm:10.6.0"
@@ -5184,6 +5201,13 @@ __metadata:
   version: 6.0.1
   resolution: "entities@npm:6.0.1"
   checksum: 937b952e81aca641660a6a07f70001c6821973dea3ae7f6a5013eadce94620f3ed2e9c745832d503c8811ce6e97704d8a0396159580c0e567d815234de7fdecf
+  languageName: node
+  linkType: hard
+
+"entities@npm:^7.0.1":
+  version: 7.0.1
+  resolution: "entities@npm:7.0.1"
+  checksum: 5ee49e52e64eafc63251585f74eae50f259ea2169dbbf5380843dcd97c79bfe430a58e7f34012ab67a8e258f6ef9f92d721d149ffc88c89039e155f1bcf48a53
   languageName: node
   linkType: hard
 
@@ -11616,6 +11640,7 @@ __metadata:
     "@typescript-eslint/parser": ^8.15.0
     "@vercel/analytics": ^1.4.1
     autoprefixer: ^10.4.20
+    beautiful-mermaid: 1.1.3
     classix: ^2.2.6
     contentlayer2: ^0.5.4
     cross-env: ^7.0.3

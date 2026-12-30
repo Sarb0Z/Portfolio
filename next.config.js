@@ -80,7 +80,7 @@ module.exports = () => {
       },
     }),
     eslint: {
-      dirs: ['app', 'components', 'layouts', 'scripts'],
+      dirs: ['app', 'components', 'data', 'layouts', 'lib', 'scripts'],
     },
     ...(!isStaticExport && {
       images: {

@@ -9,7 +9,7 @@
   --ink: 22 21 19;
   --muted: 108 104 97;
   --line: 22 21 19;
-  --accent: 208 70 20;
+  --accent: 194 62 16;
   --accent-ink: 255 255 255;
 }
 
@@ -59,6 +59,59 @@
   }
   .kbd {
     @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line/20 bg-paper px-1 font-mono text-[10px] leading-none text-muted;
+  }
+}
+
+/*
+ * System diagrams. lib/systemDiagram.ts strips beautiful-mermaid's own stylesheet, so every
+ * variable its shapes read is defined here, from the site's tokens.
+ */
+.system-diagram {
+  --_text: rgb(var(--ink));
+  --_text-sec: rgb(var(--muted));
+  --_text-muted: rgb(var(--muted));
+  --_line: rgb(var(--ink) / 0.45);
+  --_arrow: rgb(var(--ink) / 0.7);
+  --_node-fill: rgb(var(--paper));
+  --_node-stroke: rgb(var(--ink) / 0.35);
+  --_inner-stroke: rgb(var(--ink) / 0.2);
+}
+.system-diagram svg {
+  @apply mx-auto block h-auto w-full;
+}
+.system-diagram text {
+  @apply font-sans;
+}
+.system-diagram .node > rect {
+  rx: 5px;
+}
+.system-diagram .node,
+.system-diagram .edge {
+  transition: opacity 160ms ease-out;
+}
+[data-tracing] .system-diagram :is(.node, .edge):not([data-on]) {
+  opacity: 0.28;
+}
+[data-tracing] .system-diagram .node[data-on] {
+  --_node-stroke: rgb(var(--accent));
+}
+[data-tracing] .system-diagram .node[data-on] :is(rect, ellipse, line) {
+  stroke-width: 1.75;
+}
+[data-tracing] .system-diagram .edge[data-on] {
+  stroke: rgb(var(--accent));
+  stroke-width: 1.6;
+}
+@supports (fill: context-stroke) {
+  .system-diagram marker polygon {
+    fill: context-stroke;
+    stroke: context-stroke;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-diagram .node,
+  .system-diagram .edge {
+    transition: none;
   }
 }
 
