@@ -1,4 +1,10 @@
 import { Button, Eyebrow } from '@/components/design'
+import { genPageMetadata } from 'app/seo'
+
+export const metadata = genPageMetadata({
+  title: 'No such page',
+  description: 'This address leads nowhere. Find the case studies and the writing from here.',
+})
 
 export default function NotFound() {
   return (
